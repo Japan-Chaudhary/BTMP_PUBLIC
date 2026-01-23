@@ -27,13 +27,13 @@ type TabId = 'dashboard' | 'profile' | 'schedule' | 'pass' | 'routes' | 'setting
 interface MenuItem {
   id: TabId;
   label: string;
-  icon: JSX.Element;
+  icon: React.ReactNode;
 }
 
 interface Stat {
   label: string;
   value: string;
-  icon: JSX.Element;
+  icon: React.ReactNode;
   color: string;
   highlight?: boolean;
 }
@@ -52,7 +52,7 @@ interface Notification {
   message: string;
   time: string;
   type: 'warning' | 'info' | 'success';
-  icon: JSX.Element;
+  icon: React.ReactNode;
 }
 
 export default function StudentDashboard() {
