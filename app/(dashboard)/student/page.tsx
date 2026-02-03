@@ -255,10 +255,6 @@ export default function StudentDashboard() {
       answer: 'You can renew your bus pass online through the student portal or visit the transport office in the Admin Building. Renewal should be done at least 7 days before expiration.' 
     },
     { 
-      question: 'What if my bus is delayed?', 
-      answer: 'Check the real-time bus tracking on your dashboard. If delays exceed 15 minutes, alternative arrangements will be communicated via SMS and email.' 
-    },
-    { 
       question: 'Can I change my route preference?', 
       answer: 'Yes, route preferences can be changed once per semester. Submit a request through Settings → Route Preferences. Changes take effect within 3 business days.' 
     },

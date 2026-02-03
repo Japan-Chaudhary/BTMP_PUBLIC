@@ -108,12 +108,6 @@ export default function LandingPage() {
 
   const features = [
     {
-      icon: <MapPin className="w-8 h-8" />,
-      title: 'Real-Time Tracking',
-      description: 'Track your bus in real-time with GPS precision. Never miss your ride again.',
-      gradient: 'from-purple-500 to-pink-500'
-    },
-    {
       icon: <Users className="w-8 h-8" />,
       title: 'Student Management',
       description: 'Comprehensive database with registration and pass management for all students.',
@@ -124,25 +118,7 @@ export default function LandingPage() {
       title: 'Smart Scheduling',
       description: 'Intelligent route planning and schedule optimization for maximum efficiency.',
       gradient: 'from-green-500 to-emerald-500'
-    },
-    {
-      icon: <TrendingUp className="w-8 h-8" />,
-      title: 'Analytics Dashboard',
-      description: 'Deep insights into fleet performance, utilization, and operational metrics.',
-      gradient: 'from-orange-500 to-red-500'
-    },
-    {
-      icon: <Shield className="w-8 h-8" />,
-      title: 'Safety First',
-      description: 'Automated safety checks, compliance monitoring, and emergency protocols.',
-      gradient: 'from-indigo-500 to-purple-500'
-    },
-    {
-      icon: <Zap className="w-8 h-8" />,
-      title: 'Instant Notifications',
-      description: 'Real-time alerts for schedules, delays, and important updates via push notifications.',
-      gradient: 'from-yellow-500 to-orange-500'
-    },
+    }
   ];
 
   const stats = [
@@ -165,49 +141,15 @@ export default function LandingPage() {
         'Mobile app access',
       ],
       popular: false,
-      badge: 'Most Affordable'
-    },
-    {
-      name: 'University',
-      price: 'Custom',
-      description: 'For educational institutions',
-      features: [
-        'Unlimited students',
-        'Complete fleet management',
-        'Advanced analytics',
-        'Priority support',
-        'Custom integrations',
-        'White-label solution',
-        'Multi-campus support',
-        'API access',
-      ],
-      popular: true,
-      badge: 'Most Popular'
-    },
-    {
-      name: 'Enterprise',
-      price: 'Contact',
-      description: 'For large organizations',
-      features: [
-        'All University features',
-        'Dedicated account manager',
-        '24/7 premium support',
-        'Custom development',
-        'On-premise deployment',
-        'SLA guarantees',
-        'Advanced security',
-        'Training & onboarding',
-      ],
-      popular: false,
-      badge: 'Enterprise'
-    },
+      badge: 'Charges'
+    }
   ];
 
   const testimonials = [
     {
       name: 'Japan Chaudhary',
       role: 'Student, Backend Developer',
-      content: 'This system has completely transformed how we manage campus transportation. The real-time tracking is a game-changer!',
+      content: 'This system has transformed how we manage our campus transportation. Students love the digital passes!',
       rating: 5,
       avatar: 'JC',
       gradient: 'from-purple-500 to-pink-500'
@@ -215,7 +157,7 @@ export default function LandingPage() {
     {
       name: 'Zils Patel',
       role: 'Student, AI Enthusiast',
-      content: 'From an AI and engineering standpoint, the system significantly enhances campus transportation. Its intelligent design and data-driven insights enable faster, more efficient daily commuting.',
+      content: 'From engineering standpoint, the system significantly enhances campus transportation. Its intelligent design and data-driven insights enable faster, more efficient daily commuting.',
       rating: 5,
       avatar: 'ZP',
       gradient: 'from-green-500 to-emerald-500'
@@ -223,7 +165,7 @@ export default function LandingPage() {
     {
       name: 'Marvin Patel',
       role: 'Student, Frontend Developer',
-      content: 'The analytics dashboard is incredible. We can see everything at a glance and make data-driven decisions instantly.',
+      content: 'Student satisfaction has never been higher. The system is intuitive, reliable, and powerful.',
       rating: 5,
       avatar: 'MP',
       gradient: 'from-blue-500 to-cyan-500'      
@@ -233,9 +175,8 @@ export default function LandingPage() {
 
   const keyBenefits = [
     { label: 'Time Saved', value: '45%' },
-    { label: 'Cost Reduction', value: '35%' },
+    { label: 'Cost Reduction', value: '20%' },
     { label: 'Student Satisfaction', value: '98%' },
-    { label: 'Operational Efficiency', value: '60%' },
   ];
 
   return (
@@ -298,8 +239,7 @@ export default function LandingPage() {
         <div className="landing-container landing-hero-grid">
           <div className="landing-hero-left">
             <div className="landing-hero-badge">
-              <Sparkles className="w-4 h-4 inline mr-2" />
-              The Future of Campus Transportation
+            The Future of Campus Transportation
             </div>
             <h1 className="landing-hero-title">
               <span className="landing-text-gradient">Revolutionize Your</span>
@@ -307,35 +247,9 @@ export default function LandingPage() {
               Campus Transport
             </h1>
             <p className="landing-hero-subtitle">
-              Complete bus transportation solution with digital passes, GPS tracking, 
-              and intelligent analytics designed specifically for universities
+              Complete bus transportation solution with digital passes 
+              and intelligent analytics designed specifically for Ganpat University
             </p>
-            <div className="landing-hero-actions">
-              <Link href="/register" className="landing-btn-primary landing-btn-lg">
-                Start Free Trial
-                <ArrowRight className="w-5 h-5" />
-              </Link>
-              <button className="landing-btn-outline landing-btn-lg">
-                <Play className="w-5 h-5" />
-                Watch Demo
-              </button>
-            </div>
-
-            {/* Trust Indicators */}
-            <div className="landing-trust-indicators">
-              <div className="landing-trust-item">
-                <Check className="w-5 h-5 text-green-500" />
-                <span>No credit card required</span>
-              </div>
-              <div className="landing-trust-item">
-                <Check className="w-5 h-5 text-green-500" />
-                <span>14-day free trial</span>
-              </div>
-              <div className="landing-trust-item">
-                <Check className="w-5 h-5 text-green-500" />
-                <span>Cancel anytime</span>
-              </div>
-            </div>
           </div>
 
           <div className="landing-hero-right">
@@ -362,7 +276,7 @@ export default function LandingPage() {
                   <div className="landing-pulse-ring landing-pulse-delay-2"></div>
                   <Bus className="landing-hero-bus-icon" />
                 </div>
-                <div className="landing-visual-label">Real-Time Fleet Monitoring</div>
+                
               </div>
             </div>
           </div>
@@ -454,7 +368,7 @@ export default function LandingPage() {
       >
         <div className="landing-container">
           <div className="landing-section-header">
-            <h2 className="landing-section-title">Loved by Students & Staff</h2>
+            <h2 className="landing-section-title">Loved by Students</h2>
             <p className="landing-section-subtitle">
               See what our users have to say
             </p>
@@ -592,21 +506,14 @@ export default function LandingPage() {
           </div>
           <h2 className="landing-cta-title">Ready to Transform Your Campus Transport?</h2>
           <p className="landing-cta-subtitle">
-            Join hundreds of institutions already using BusTrack Pro
+            What are u waiting for ?
           </p>
           <div className="landing-cta-actions">
             <Link href="/register" className="landing-btn-primary landing-btn-lg">
-              Start Free Trial
+              Get Start 
               <ArrowRight className="w-5 h-5" />
             </Link>
-            <button className="landing-btn-outline-white landing-btn-lg">
-              Schedule Demo
-              <Play className="w-5 h-5" />
-            </button>
           </div>
-          <p className="landing-cta-note">
-            No credit card required • 14-day free trial • Cancel anytime
-          </p>
         </div>
       </section>
 
@@ -622,8 +529,7 @@ export default function LandingPage() {
                 <span className="landing-logo-text">BusTrack Pro</span>
               </Link>
               <p className="landing-footer-description">
-                The complete bus fleet management solution for modern universities 
-                and educational institutions worldwide.
+                The complete bus fleet management solution for Ganpat niversity. 
               </p>
             </div>
 
@@ -632,14 +538,11 @@ export default function LandingPage() {
               <a href="#features" className="landing-footer-link">Features</a>
               <a href="#pricing" className="landing-footer-link">Pricing</a>
               <a href="#testimonials" className="landing-footer-link">Testimonials</a>
-              <a href="#" className="landing-footer-link">API Documentation</a>
             </div>
 
             <div className="landing-footer-col">
               <h4 className="landing-footer-heading">Company</h4>
               <a href="#" className="landing-footer-link">About Us</a>
-              <a href="#" className="landing-footer-link">Careers</a>
-              <a href="#" className="landing-footer-link">Blog</a>
               <a href="#contact" className="landing-footer-link">Contact</a>
             </div>
 
