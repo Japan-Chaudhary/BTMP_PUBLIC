@@ -3,21 +3,15 @@
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { 
-  Bus, 
-  MapPin, 
+  Bus,  
   Users, 
   Clock, 
-  TrendingUp, 
-  Shield, 
-  Zap, 
   ArrowRight, 
   Check, 
   Star, 
   Menu, 
   X,
   ChevronRight,
-  Play,
-  Sparkles
 } from 'lucide-react';
 import './landing.css';
 
@@ -247,8 +241,8 @@ export default function LandingPage() {
               Campus Transport
             </h1>
             <p className="landing-hero-subtitle">
-              Complete bus transportation solution with digital passes 
-              and intelligent analytics designed specifically for Ganpat University
+            Empowering Ganpat University with a next-generation campus transportation system combining digital passes 
+            and intelligent analytics to deliver safer, smarter, and more efficient mobility.  
             </p>
           </div>
 

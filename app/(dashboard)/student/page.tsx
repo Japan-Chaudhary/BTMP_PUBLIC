@@ -10,14 +10,11 @@ import {
   MapPin, 
   Settings, 
   HelpCircle, 
-  Search, 
-  Bell, 
+  Search,  
   LogOut,
   Bus,
   TrendingUp,
   CheckCircle,
-  Clock,
-  AlertCircle,
   Info,
   CreditCard,
   Download,
@@ -25,16 +22,8 @@ import {
   ChevronRight,
   Phone,
   Mail,
-  Home,
-  Navigation,
   Route as RouteIcon,
-  Check,
-  X,
-  Plus,
   FileText,
-  DollarSign,
-  Calendar as CalendarIcon,
-  Filter
 } from 'lucide-react';
 import './dashboard.css';
 
@@ -54,13 +43,6 @@ interface Route {
   route_name: string;
   description: string;
   color: string;
-}
-
-interface Stop {
-  id: string;
-  stop_name: string;
-  arrival_time: string;
-  route_id: string;
 }
 
 interface Schedule {
@@ -96,7 +78,6 @@ interface BusPass {
 export default function StudentDashboard() {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [searchQuery, setSearchQuery] = useState('');
-  const [notifications, setNotifications] = useState(true);
   const [emailAlerts, setEmailAlerts] = useState(true);
   const [darkMode, setDarkMode] = useState(true);
   const [selectedFaq, setSelectedFaq] = useState<number | null>(null);
@@ -236,12 +217,6 @@ export default function StudentDashboard() {
     { label: 'Total Trips', value: '124', icon: <TrendingUp className="w-6 h-6" />, color: '#f59e0b' }
   ];
 
-  const notificationItems = [
-    { title: 'Schedule Change', message: 'Route 204 will be delayed by 10 mins tomorrow.', time: '2h ago', type: 'warning', icon: <AlertCircle className="w-5 h-5" /> },
-    { title: 'Pass Expiring', message: 'Your semester pass expires in 12 days.', time: '3h ago', type: 'info', icon: <Info className="w-5 h-5" /> },
-    { title: 'New Route Added', message: 'Route 401 now serves Medical District.', time: '1d ago', type: 'success', icon: <CheckCircle className="w-5 h-5" /> }
-  ];
-
   const helpCards = [
     { icon: <Phone className="w-6 h-6" />, title: 'Call Support', description: 'Speak with our support team' },
     { icon: <Mail className="w-6 h-6" />, title: 'Email Us', description: 'Send us your questions' },
@@ -304,9 +279,7 @@ export default function StudentDashboard() {
             <button className="btn-primary" onClick={() => setActiveTab('schedule')}>
               View Schedule
             </button>
-            <button className="btn-secondary">
-              Track Bus
-            </button>
+           
           </div>
         </div>
         <div className="hero-visual">
@@ -339,83 +312,7 @@ export default function StudentDashboard() {
         ))}
       </div>
 
-      <div className="main-grid">
-        <div className="card">
-          <div className="card-header">
-            <h2 className="card-title">Live Bus Status</h2>
-            <button className="text-link" onClick={() => setActiveTab('schedule')}>View All</button>
-          </div>
-          <div className="bus-list">
-            {loading ? (
-              <div style={{ textAlign: 'center', padding: '2rem', color: '#94a3b8' }}>
-                Loading buses...
-              </div>
-            ) : buses.length > 0 ? (
-              buses.map((bus, idx) => (
-                <div key={bus.id} className="bus-item">
-                  <div 
-                    className="bus-number"
-                    style={{ backgroundColor: getStatusColor(bus.status) }}
-                  >
-                    {bus.bus_number}
-                  </div>
-                  <div className="bus-info">
-                    <div className="bus-route">{bus.route_name}</div>
-                    <div className="bus-next-stop">
-                      <MapPin className="w-4 h-4" />
-                      Next Stop: {bus.next_stop}
-                    </div>
-                  </div>
-                  <div className="bus-status-container">
-                    <div 
-                      className="bus-status-badge"
-                      style={{ 
-                        color: getStatusColor(bus.status),
-                        backgroundColor: `${getStatusColor(bus.status)}15`
-                      }}
-                    >
-                      {bus.status}
-                    </div>
-                    <div className="bus-time">{bus.estimated_time}</div>
-                  </div>
-                </div>
-              ))
-            ) : (
-              <div style={{ textAlign: 'center', padding: '2rem', color: '#94a3b8' }}>
-                No active buses at the moment
-              </div>
-            )}
-          </div>
-
-          <div className="help-card" onClick={() => setActiveTab('help')}>
-            <div>
-              <h3 className="help-title">Need Help?</h3>
-              <p className="help-subtitle">Contact support for route issues</p>
-            </div>
-            <button className="btn-light">Support</button>
-          </div>
-        </div>
-
-        <div className="card">
-          <div className="card-header">
-            <h2 className="card-title">Notifications</h2>
-          </div>
-          <div className="notification-list">
-            {notificationItems.map((notif, idx) => (
-              <div key={idx} className="notification-item">
-                <div className="notification-icon">
-                  {notif.icon}
-                </div>
-                <div className="notification-content">
-                  <div className="notification-title">{notif.title}</div>
-                  <div className="notification-message">{notif.message}</div>
-                  <div className="notification-time">{notif.time}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
+     
     </div>
   );
 
@@ -679,21 +576,7 @@ export default function StudentDashboard() {
         <p className="page-description">Manage your preferences and account settings</p>
 
         <div className="settings-section">
-          <h3 className="settings-title">Notifications</h3>
           
-          <div className="settings-item">
-            <div className="settings-item-content">
-              <div className="settings-item-title">Push Notifications</div>
-              <div className="settings-item-description">Receive alerts about bus delays and updates</div>
-            </div>
-            <div 
-              className={`toggle-switch ${notifications ? 'active' : ''}`}
-              onClick={() => setNotifications(!notifications)}
-            >
-              <div className="toggle-slider"></div>
-            </div>
-          </div>
-
           <div className="settings-item">
             <div className="settings-item-content">
               <div className="settings-item-title">Email Alerts</div>
@@ -799,7 +682,6 @@ export default function StudentDashboard() {
             color: 'white'
           }}>
             <h3 style={{ fontSize: '1.5rem', fontWeight: '700', marginBottom: '0.5rem' }}>Still need help?</h3>
-            <p style={{ marginBottom: '1.5rem', opacity: 0.9 }}>Our support team is available 24/7 to assist you</p>
             <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
               <button className="btn-primary">Contact Support</button>
               <button className="btn-secondary">Live Chat</button>
@@ -869,10 +751,6 @@ export default function StudentDashboard() {
             />
           </div>
           <div className="header-actions">
-            <button className="notification-btn">
-              <Bell className="w-5 h-5" />
-              <span className="notification-badge">3</span>
-            </button>
             <div className="user-avatar">
               <User className="w-5 h-5" />
             </div>
