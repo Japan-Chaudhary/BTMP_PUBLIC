@@ -265,7 +265,7 @@ export default function RegisterPage() {
               <div className="register-logo-icon">
                 <Bus className="w-10 h-10" />
               </div>
-              <h1 className="register-logo-text">Capstone Project</h1>
+              <h1 className="register-logo-text">BusTrack Pro</h1>
             </Link>
 
             <h2 className="register-branding-title">Join Campus Transport</h2>
@@ -337,7 +337,7 @@ export default function RegisterPage() {
                           name="firstName"
                           value={formData.firstName}
                           onChange={handleInputChange}
-                          placeholder="John"
+                          placeholder="Zils"
                           className="register-input"
                           required
                         />
@@ -356,7 +356,7 @@ export default function RegisterPage() {
                           name="lastName"
                           value={formData.lastName}
                           onChange={handleInputChange}
-                          placeholder="Doe"
+                          placeholder="Patel"
                           className="register-input"
                           required
                         />
@@ -376,7 +376,7 @@ export default function RegisterPage() {
                         name="email"
                         value={formData.email}
                         onChange={handleInputChange}
-                        placeholder="your.email@university.edu"
+                        placeholder="your.email@gnu.ac.in"
                         className="register-input"
                         required
                       />
@@ -463,7 +463,7 @@ export default function RegisterPage() {
                           name="enrollmentNumber"
                           value={formData.enrollmentNumber}
                           onChange={handleInputChange}
-                          placeholder="2024CS001"
+                          placeholder="23012011032"
                           className="register-input"
                           required={formData.userType === 'student'}
                         />

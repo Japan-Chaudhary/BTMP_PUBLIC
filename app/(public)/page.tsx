@@ -121,23 +121,6 @@ export default function LandingPage() {
     { number: counters.uptime, label: 'Uptime', suffix: '.9%' },
   ];
 
-  const pricingPlans = [
-    {
-      name: 'Student',
-      price: 'Varies',
-      description: 'Perfect for individual students',
-      features: [
-        'Digital bus pass',
-        'Real-time tracking',
-        'Schedule notifications',
-        'Route information',
-        'Payment history',
-        'Mobile app access',
-      ],
-      popular: false,
-      badge: 'Charges'
-    }
-  ];
 
   const testimonials = [
     {
@@ -188,7 +171,7 @@ export default function LandingPage() {
           <div className="landing-nav-links">
             <a href="#features">Features</a>
             <a href="#benefits">Benefits</a>
-            <a href="#pricing">Pricing</a>
+           
             <a href="#testimonials">Testimonials</a>
           </div>
 
@@ -215,7 +198,7 @@ export default function LandingPage() {
           <div className="landing-mobile-menu">
             <a href="#features" onClick={() => setMobileMenuOpen(false)}>Features</a>
             <a href="#benefits" onClick={() => setMobileMenuOpen(false)}>Benefits</a>
-            <a href="#pricing" onClick={() => setMobileMenuOpen(false)}>Pricing</a>
+            
             <a href="#testimonials" onClick={() => setMobileMenuOpen(false)}>Testimonials</a>
             <Link href="/register" className="landing-btn-primary w-full mt-4">
               Get Started
@@ -435,63 +418,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Pricing Section */}
-      <section 
-        id="pricing" 
-        className="landing-pricing-section"
-        ref={(el) => { sectionRefs.current['pricing'] = el }}
-      >
-        <div className="landing-container">
-          <div className="landing-section-header">
-            <h2 className="landing-section-title">Simple, Transparent Pricing</h2>
-            <p className="landing-section-subtitle">
-              Choose the perfect plan for your institution
-            </p>
-          </div>
-
-          <div className="landing-pricing-grid">
-            {pricingPlans.map((plan, index) => (
-              <div
-                key={index}
-                className={`landing-pricing-card ${plan.popular ? 'landing-pricing-popular' : ''} ${
-                  visibleSections.has('pricing') ? 'visible' : ''
-                }`}
-                style={{ animationDelay: `${index * 0.15}s` }}
-              >
-                {plan.badge && (
-                  <div className="landing-plan-badge">{plan.badge}</div>
-                )}
-                <h3 className="landing-pricing-name">{plan.name}</h3>
-                <p className="landing-pricing-description">{plan.description}</p>
-                <div className="landing-pricing-price">
-                  <span className="landing-price-amount">{plan.price}</span>
-                  {plan.name === 'Student' && (
-                    <span className="landing-price-period">/semester</span>
-                  )}
-                </div>
-                <ul className="landing-pricing-features">
-                  {plan.features.map((feature, idx) => (
-                    <li key={idx} className="landing-pricing-feature">
-                      <Check className="w-5 h-5 text-green-500 flex-shrink-0" />
-                      <span>{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-                <Link
-                  href={plan.name === 'Student' ? '/register' : '#contact'}
-                  className={`landing-pricing-btn ${
-                    plan.popular ? 'landing-btn-primary' : 'landing-btn-outline'
-                  }`}
-                >
-                  {plan.name === 'Student' ? 'Get Started' : 'Contact Sales'}
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* CTA Section */}
       <section id="contact" className="landing-cta-section">
         <div className="landing-container landing-cta-content">
@@ -530,7 +456,7 @@ export default function LandingPage() {
             <div className="landing-footer-col">
               <h4 className="landing-footer-heading">Product</h4>
               <a href="#features" className="landing-footer-link">Features</a>
-              <a href="#pricing" className="landing-footer-link">Pricing</a>
+              
               <a href="#testimonials" className="landing-footer-link">Testimonials</a>
             </div>
 

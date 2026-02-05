@@ -1,7 +1,4 @@
-// ============================================
-// FILE: app/auth/callback/route.ts
-// PURPOSE: Handle email verification callback
-// ============================================
+
 
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { NextResponse } from 'next/server';

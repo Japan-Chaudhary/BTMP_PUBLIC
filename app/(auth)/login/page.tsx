@@ -119,7 +119,7 @@ export default function LoginPage() {
               <div className="login-logo-icon">
                 <Bus className="w-10 h-10" />
               </div>
-              <h1 className="login-logo-text">Capstone Project</h1>
+              <h1 className="login-logo-text">BusTrack Pro</h1>
             </div>
             
             <h2 className="login-branding-title">
@@ -187,7 +187,7 @@ export default function LoginPage() {
                     name="email"
                     value={formData.email}
                     onChange={handleInputChange}
-                    placeholder="your.email@university.edu"
+                    placeholder="your.email@Gnu.ac.in"
                     className="login-input"
                     disabled={loading}
                     autoComplete="email"
