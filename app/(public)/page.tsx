@@ -1,30 +1,31 @@
-'use client';
+"use client";
 
-import { useState, useEffect, useRef } from 'react';
-import Link from 'next/link';
-import { 
-  Bus,  
-  Users, 
-  Clock, 
-  ArrowRight, 
-  Check, 
-  Star, 
-  Menu, 
+import { useState, useEffect, useRef } from "react";
+import Link from "next/link";
+import {
+  Bus,
+  Users,
+  Clock,
+  ArrowRight,
+  Star,
+  Menu,
   X,
   ChevronRight,
-} from 'lucide-react';
-import './landing.css';
+} from "lucide-react";
+import "./landing.css";
 
 export default function LandingPage() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeFeature, setActiveFeature] = useState(0);
-  const [visibleSections, setVisibleSections] = useState<Set<string>>(new Set());
+  const [visibleSections, setVisibleSections] = useState<Set<string>>(
+    new Set(),
+  );
   const [currentTestimonial, setCurrentTestimonial] = useState(0);
   const [counters, setCounters] = useState({
     fleets: 0,
     passengers: 0,
-    uptime: 0
+    uptime: 0,
   });
   const [hasAnimated, setHasAnimated] = useState(false);
 
@@ -34,24 +35,25 @@ export default function LandingPage() {
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 50);
-      
+
       // Check which sections are visible
       Object.entries(sectionRefs.current).forEach(([key, ref]) => {
         if (ref) {
           const rect = ref.getBoundingClientRect();
-          const isVisible = rect.top < window.innerHeight * 0.75 && rect.bottom > 0;
-          
+          const isVisible =
+            rect.top < window.innerHeight * 0.75 && rect.bottom > 0;
+
           if (isVisible) {
-            setVisibleSections(prev => new Set(prev).add(key));
+            setVisibleSections((prev) => new Set(prev).add(key));
           }
         }
       });
     };
-    
-    window.addEventListener('scroll', handleScroll);
+
+    window.addEventListener("scroll", handleScroll);
     handleScroll(); // Check initial state
-    
-    return () => window.removeEventListener('scroll', handleScroll);
+
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   // Auto-rotate features
@@ -72,94 +74,99 @@ export default function LandingPage() {
 
   // Animated counters
   useEffect(() => {
-    if (visibleSections.has('hero') && !hasAnimated) {
-      setHasAnimated(true);
-      
-      const animateCounter = (target: number, key: 'fleets' | 'passengers' | 'uptime', duration: number) => {
-        const start = 0;
-        const increment = target / (duration / 16);
-        let current = start;
-        
-        const timer = setInterval(() => {
-          current += increment;
-          if (current >= target) {
-            current = target;
-            clearInterval(timer);
-          }
-          
-          setCounters(prev => ({
-            ...prev,
-            [key]: Math.floor(current)
-          }));
-        }, 16);
-      };
+    if (!visibleSections.has("hero") || hasAnimated) return;
 
-      animateCounter(20, 'fleets', 2000);
-      animateCounter(800, 'passengers', 2000);
-      animateCounter(99, 'uptime', 2000);
-    }
+    const animateCounter = (
+      target: number,
+      key: "fleets" | "passengers" | "uptime",
+      duration: number,
+    ) => {
+      const start = 0;
+      const increment = target / (duration / 16);
+      let current = start;
+
+      const timer = setInterval(() => {
+        current += increment;
+        if (current >= target) {
+          current = target;
+          clearInterval(timer);
+        }
+
+        setCounters((prev) => ({
+          ...prev,
+          [key]: Math.floor(current),
+        }));
+      }, 16);
+    };
+
+    animateCounter(20, "fleets", 2000);
+    animateCounter(800, "passengers", 2000);
+    animateCounter(99, "uptime", 2000);
+    setHasAnimated(true);
   }, [visibleSections, hasAnimated]);
 
   const features = [
     {
       icon: <Users className="w-8 h-8" />,
-      title: 'Student Management',
-      description: 'Comprehensive database with registration and pass management for all students.',
-      gradient: 'from-blue-500 to-cyan-500'
+      title: "Student Management",
+      description:
+        "Comprehensive database with registration and pass management for all students.",
+      gradient: "from-blue-500 to-cyan-500",
     },
     {
       icon: <Clock className="w-8 h-8" />,
-      title: 'Smart Scheduling',
-      description: 'Intelligent route planning and schedule optimization for maximum efficiency.',
-      gradient: 'from-green-500 to-emerald-500'
-    }
+      title: "Smart Scheduling",
+      description:
+        "Intelligent route planning and schedule optimization for maximum efficiency.",
+      gradient: "from-green-500 to-emerald-500",
+    },
   ];
 
   const stats = [
-    { number: counters.fleets, label: 'Active Fleets', suffix: '+' },
-    { number: counters.passengers, label: 'Daily Passengers', suffix: '+' },
-    { number: counters.uptime, label: 'Uptime', suffix: '.9%' },
+    { number: counters.fleets, label: "Active Fleets", suffix: "+" },
+    { number: counters.passengers, label: "Daily Passengers", suffix: "+" },
   ];
-
 
   const testimonials = [
     {
-      name: 'Japan Chaudhary',
-      role: 'Student, Backend Developer',
-      content: 'This system has transformed how we manage our campus transportation. Students love the digital passes!',
+      name: "Japan Chaudhary",
+      role: "Student, Backend Developer",
+      content:
+        "This system has transformed how we manage our campus transportation. Students love the digital passes!",
       rating: 5,
-      avatar: 'JC',
-      gradient: 'from-purple-500 to-pink-500'
+      avatar: "JC",
+      gradient: "from-purple-500 to-pink-500",
     },
     {
-      name: 'Zils Patel',
-      role: 'Student, AI Enthusiast',
-      content: 'From engineering standpoint, the system significantly enhances campus transportation. Its intelligent design and data-driven insights enable faster, more efficient daily commuting.',
+      name: "Zils Patel",
+      role: "Student, AI Enthusiast",
+      content:
+        "From engineering standpoint, the system significantly enhances campus transportation. Its intelligent design and data-driven insights enable faster, more efficient daily commuting.",
       rating: 5,
-      avatar: 'ZP',
-      gradient: 'from-green-500 to-emerald-500'
+      avatar: "ZP",
+      gradient: "from-green-500 to-emerald-500",
     },
     {
-      name: 'Marvin Patel',
-      role: 'Student, Frontend Developer',
-      content: 'Student satisfaction has never been higher. The system is intuitive, reliable, and powerful.',
+      name: "Marvin Patel",
+      role: "Student, Frontend Developer",
+      content:
+        "Student satisfaction has never been higher. The system is intuitive, reliable, and powerful.",
       rating: 5,
-      avatar: 'MP',
-      gradient: 'from-blue-500 to-cyan-500'      
-
+      avatar: "MP",
+      gradient: "from-blue-500 to-cyan-500",
     },
   ];
 
   const keyBenefits = [
-    { label: 'Time Saved', value: '45%' },
-    { label: 'Cost Reduction', value: '20%' },
-    { label: 'Student Satisfaction', value: '98%' },
+    { label: "Time Saved", value: "45%" },
+    { label: "Cost Reduction", value: "20%" },
+    { label: "Student Satisfaction", value: "98%" },
   ];
 
   return (
     <div className="landing-page">
       {/* Navigation */}
-      <nav className={`landing-nav ${scrolled ? 'landing-nav-scrolled' : ''}`}>
+      <nav className={`landing-nav ${scrolled ? "landing-nav-scrolled" : ""}`}>
         <div className="landing-container landing-nav-inner">
           <Link href="/" className="landing-logo">
             <div className="landing-logo-box">
@@ -171,7 +178,7 @@ export default function LandingPage() {
           <div className="landing-nav-links">
             <a href="#features">Features</a>
             <a href="#benefits">Benefits</a>
-           
+
             <a href="#testimonials">Testimonials</a>
           </div>
 
@@ -190,16 +197,26 @@ export default function LandingPage() {
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label="Toggle menu"
           >
-            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            {mobileMenuOpen ? (
+              <X className="w-6 h-6" />
+            ) : (
+              <Menu className="w-6 h-6" />
+            )}
           </button>
         </div>
 
         {mobileMenuOpen && (
           <div className="landing-mobile-menu">
-            <a href="#features" onClick={() => setMobileMenuOpen(false)}>Features</a>
-            <a href="#benefits" onClick={() => setMobileMenuOpen(false)}>Benefits</a>
-            
-            <a href="#testimonials" onClick={() => setMobileMenuOpen(false)}>Testimonials</a>
+            <a href="#features" onClick={() => setMobileMenuOpen(false)}>
+              Features
+            </a>
+            <a href="#benefits" onClick={() => setMobileMenuOpen(false)}>
+              Benefits
+            </a>
+
+            <a href="#testimonials" onClick={() => setMobileMenuOpen(false)}>
+              Testimonials
+            </a>
             <Link href="/register" className="landing-btn-primary w-full mt-4">
               Get Started
               <ArrowRight className="w-4 h-4" />
@@ -209,14 +226,16 @@ export default function LandingPage() {
       </nav>
 
       {/* Hero Section */}
-      <section 
-        className="landing-hero" 
-        ref={(el) => { sectionRefs.current['hero'] = el }}
+      <section
+        className="landing-hero"
+        ref={(el) => {
+          sectionRefs.current["hero"] = el;
+        }}
       >
         <div className="landing-container landing-hero-grid">
           <div className="landing-hero-left">
             <div className="landing-hero-badge">
-            The Future of Campus Transportation
+              The Future of Campus Transportation
             </div>
             <h1 className="landing-hero-title">
               <span className="landing-text-gradient">Revolutionize Your</span>
@@ -224,8 +243,9 @@ export default function LandingPage() {
               Campus Transport
             </h1>
             <p className="landing-hero-subtitle">
-            Empowering Ganpat University with a next-generation campus transportation system combining digital passes 
-            and intelligent analytics to deliver safer, smarter, and more efficient mobility.  
+              Empowering Ganpat University with a next-generation campus
+              transportation system combining digital passes and intelligent
+              analytics to deliver safer, smarter, and more efficient mobility.
             </p>
           </div>
 
@@ -235,11 +255,12 @@ export default function LandingPage() {
                 {stats.map((stat, index) => (
                   <div
                     key={index}
-                    className={`landing-stat-card ${visibleSections.has('hero') ? 'visible' : ''}`}
+                    className={`landing-stat-card ${visibleSections.has("hero") ? "visible" : ""}`}
                     style={{ animationDelay: `${index * 0.15}s` }}
                   >
                     <div className="landing-stat-number">
-                      {stat.number}{stat.suffix}
+                      {stat.number}
+                      {stat.suffix}
                     </div>
                     <div className="landing-stat-label">{stat.label}</div>
                   </div>
@@ -253,7 +274,6 @@ export default function LandingPage() {
                   <div className="landing-pulse-ring landing-pulse-delay-2"></div>
                   <Bus className="landing-hero-bus-icon" />
                 </div>
-                
               </div>
             </div>
           </div>
@@ -261,10 +281,12 @@ export default function LandingPage() {
       </section>
 
       {/* Benefits Section */}
-      <section 
-        id="benefits" 
+      <section
+        id="benefits"
         className="landing-benefits-section"
-        ref={(el) => { sectionRefs.current['benefits'] = el }}
+        ref={(el) => {
+          sectionRefs.current["benefits"] = el;
+        }}
       >
         <div className="landing-container">
           <div className="landing-section-header">
@@ -278,17 +300,19 @@ export default function LandingPage() {
             {keyBenefits.map((benefit, index) => (
               <div
                 key={index}
-                className={`landing-benefit-card ${visibleSections.has('benefits') ? 'visible' : ''}`}
+                className={`landing-benefit-card ${visibleSections.has("benefits") ? "visible" : ""}`}
                 style={{ animationDelay: `${index * 0.1}s` }}
               >
                 <div className="landing-benefit-value">{benefit.value}</div>
                 <div className="landing-benefit-label">{benefit.label}</div>
                 <div className="landing-benefit-bar">
-                  <div 
+                  <div
                     className="landing-benefit-bar-fill"
-                    style={{ 
-                      width: visibleSections.has('benefits') ? benefit.value : '0%',
-                      transitionDelay: `${index * 0.1}s`
+                    style={{
+                      width: visibleSections.has("benefits")
+                        ? benefit.value
+                        : "0%",
+                      transitionDelay: `${index * 0.1}s`,
                     }}
                   ></div>
                 </div>
@@ -299,10 +323,12 @@ export default function LandingPage() {
       </section>
 
       {/* Features Section */}
-      <section 
-        id="features" 
+      <section
+        id="features"
         className="landing-features-section"
-        ref={(el) => { sectionRefs.current['features'] = el }}
+        ref={(el) => {
+          sectionRefs.current["features"] = el;
+        }}
       >
         <div className="landing-container">
           <div className="landing-section-header">
@@ -316,17 +342,21 @@ export default function LandingPage() {
             {features.map((feature, index) => (
               <div
                 key={index}
-                className={`landing-feature-card ${visibleSections.has('features') ? 'visible' : ''} ${
-                  activeFeature === index ? 'active' : ''
+                className={`landing-feature-card ${visibleSections.has("features") ? "visible" : ""} ${
+                  activeFeature === index ? "active" : ""
                 }`}
                 style={{ animationDelay: `${index * 0.1}s` }}
                 onMouseEnter={() => setActiveFeature(index)}
               >
-                <div className={`landing-feature-icon bg-gradient-to-br ${feature.gradient}`}>
+                <div
+                  className={`landing-feature-icon bg-linear-to-br ${feature.gradient}`}
+                >
                   {feature.icon}
                 </div>
                 <h3 className="landing-feature-title">{feature.title}</h3>
-                <p className="landing-feature-description">{feature.description}</p>
+                <p className="landing-feature-description">
+                  {feature.description}
+                </p>
                 <button className="landing-feature-learn-more">
                   Learn more
                   <ChevronRight className="w-4 h-4" />
@@ -338,10 +368,12 @@ export default function LandingPage() {
       </section>
 
       {/* Testimonials Section */}
-      <section 
-        id="testimonials" 
+      <section
+        id="testimonials"
         className="landing-testimonials-section"
-        ref={(el) => { sectionRefs.current['testimonials'] = el }}
+        ref={(el) => {
+          sectionRefs.current["testimonials"] = el;
+        }}
       >
         <div className="landing-container">
           <div className="landing-section-header">
@@ -353,25 +385,36 @@ export default function LandingPage() {
 
           {/* Featured Testimonial */}
           <div className="landing-featured-testimonial">
-            <div 
-              className={`landing-testimonial-card-large ${visibleSections.has('testimonials') ? 'visible' : ''}`}
+            <div
+              className={`landing-testimonial-card-large ${visibleSections.has("testimonials") ? "visible" : ""}`}
             >
-              <div className="landing-testimonial-quote-icon">"</div>
-              <div className="landing-testimonial-stars">
-                {[...Array(testimonials[currentTestimonial].rating)].map((_, i) => (
-                  <Star key={i} className="w-6 h-6 fill-current text-yellow-400" />
-                ))}
+              <div className="landing-testimonial-quote-icon">&quot;</div>
+              <div className="m-5 landing-testimonial-stars">
+                {[...Array(testimonials[currentTestimonial].rating)].map(
+                  (_, i) => (
+                    <Star
+                      key={i}
+                      className="w-6 h-6 fill-current text-yellow-400"
+                    />
+                  ),
+                )}
               </div>
               <p className="landing-testimonial-content-large">
                 {testimonials[currentTestimonial].content}
               </p>
               <div className="landing-testimonial-author-large">
-                <div className={`landing-author-avatar bg-gradient-to-br ${testimonials[currentTestimonial].gradient}`}>
+                <div
+                  className={`landing-author-avatar bg-linear-to-br ${testimonials[currentTestimonial].gradient}`}
+                >
                   {testimonials[currentTestimonial].avatar}
                 </div>
                 <div>
-                  <div className="landing-author-name">{testimonials[currentTestimonial].name}</div>
-                  <div className="landing-author-role">{testimonials[currentTestimonial].role}</div>
+                  <div className="landing-author-name">
+                    {testimonials[currentTestimonial].name}
+                  </div>
+                  <div className="landing-author-role">
+                    {testimonials[currentTestimonial].role}
+                  </div>
                 </div>
               </div>
             </div>
@@ -381,7 +424,7 @@ export default function LandingPage() {
               {testimonials.map((_, index) => (
                 <button
                   key={index}
-                  className={`landing-testimonial-dot ${currentTestimonial === index ? 'active' : ''}`}
+                  className={`landing-testimonial-dot ${currentTestimonial === index ? "active" : ""}`}
                   onClick={() => setCurrentTestimonial(index)}
                   aria-label={`View testimonial ${index + 1}`}
                 />
@@ -394,22 +437,33 @@ export default function LandingPage() {
             {testimonials.map((testimonial, index) => (
               <div
                 key={index}
-                className={`landing-testimonial-card ${visibleSections.has('testimonials') ? 'visible' : ''}`}
+                className={`landing-testimonial-card ${visibleSections.has("testimonials") ? "visible" : ""}`}
                 style={{ animationDelay: `${index * 0.15}s` }}
               >
                 <div className="landing-testimonial-stars">
                   {[...Array(testimonial.rating)].map((_, i) => (
-                    <Star key={i} className="w-5 h-5 fill-current text-yellow-400" />
+                    <Star
+                      key={i}
+                      className="w-5 h-5 fill-current text-yellow-400"
+                    />
                   ))}
                 </div>
-                <p className="landing-testimonial-content">"{testimonial.content}"</p>
+                <p className="landing-testimonial-content">
+                  &quot;{testimonial.content}&quot;
+                </p>
                 <div className="landing-testimonial-author">
-                  <div className={`landing-author-avatar-small bg-gradient-to-br ${testimonial.gradient}`}>
+                  <div
+                    className={`landing-author-avatar-small bg-linear-to-br ${testimonial.gradient}`}
+                  >
                     {testimonial.avatar}
                   </div>
                   <div>
-                    <div className="landing-author-name">{testimonial.name}</div>
-                    <div className="landing-author-role">{testimonial.role}</div>
+                    <div className="landing-author-name">
+                      {testimonial.name}
+                    </div>
+                    <div className="landing-author-role">
+                      {testimonial.role}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -424,13 +478,16 @@ export default function LandingPage() {
           <div className="landing-cta-icon">
             <Bus className="w-16 h-16" />
           </div>
-          <h2 className="landing-cta-title">Ready to Transform Your Campus Transport?</h2>
-          <p className="landing-cta-subtitle">
-            What are u waiting for ?
-          </p>
+          <h2 className="landing-cta-title">
+            Ready to Transform Your Campus Transport?
+          </h2>
+          <p className="landing-cta-subtitle">What are u waiting for ?</p>
           <div className="landing-cta-actions">
-            <Link href="/register" className="landing-btn-primary landing-btn-lg">
-              Get Start 
+            <Link
+              href="/register"
+              className="landing-btn-primary landing-btn-lg"
+            >
+              Get Your Routes Now
               <ArrowRight className="w-5 h-5" />
             </Link>
           </div>
@@ -449,34 +506,54 @@ export default function LandingPage() {
                 <span className="landing-logo-text">BusTrack Pro</span>
               </Link>
               <p className="landing-footer-description">
-                The complete bus fleet management solution for Ganpat niversity. 
+                The complete bus fleet management solution for Ganpat
+                University.
               </p>
             </div>
 
             <div className="landing-footer-col">
               <h4 className="landing-footer-heading">Product</h4>
-              <a href="#features" className="landing-footer-link">Features</a>
-              
-              <a href="#testimonials" className="landing-footer-link">Testimonials</a>
+              <a href="#features" className="landing-footer-link">
+                Features
+              </a>
+
+              <a href="#testimonials" className="landing-footer-link">
+                Testimonials
+              </a>
             </div>
 
             <div className="landing-footer-col">
               <h4 className="landing-footer-heading">Company</h4>
-              <a href="#" className="landing-footer-link">About Us</a>
-              <a href="#contact" className="landing-footer-link">Contact</a>
+              <a href="#" className="landing-footer-link">
+                About Us
+              </a>
+              <a href="#contact" className="landing-footer-link">
+                Contact
+              </a>
             </div>
 
             <div className="landing-footer-col">
               <h4 className="landing-footer-heading">Legal</h4>
-              <a href="#" className="landing-footer-link">Privacy Policy</a>
-              <a href="#" className="landing-footer-link">Terms of Service</a>
-              <a href="#" className="landing-footer-link">Cookie Policy</a>
-              <a href="#" className="landing-footer-link">Security</a>
+              <a href="#" className="landing-footer-link">
+                Privacy Policy
+              </a>
+              <a href="#" className="landing-footer-link">
+                Terms of Service
+              </a>
+              <a href="#" className="landing-footer-link">
+                Cookie Policy
+              </a>
+              <a href="#" className="landing-footer-link">
+                Security
+              </a>
             </div>
           </div>
 
           <div className="landing-footer-bottom">
-            <p>&copy; 2026 BusTrack Pro. All rights reserved.</p>
+            <p>
+              &copy; {new Date().getFullYear()} BusTrack Pro. All rights
+              reserved.
+            </p>
           </div>
         </div>
       </footer>

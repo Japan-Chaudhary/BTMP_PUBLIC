@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { 
-  Bus, 
-  Calendar, 
-  MapPin,  
+import { useState } from "react";
+import {
+  Bus,
+  Calendar,
+  MapPin,
   IndianRupee,
   Activity,
   FileText,
@@ -14,15 +14,24 @@ import {
   BookOpen,
   Search,
   User,
-  LogOut
-} from 'lucide-react';
-import './admin.css';
-import BusesPage from './buses/[id]/page';
-import RoutesPage from './routes/[id]/page';
-import BookingsPage from './bookings/page';
-import SettingsPage from './settings/page';
+  LogOut,
+} from "lucide-react";
+import "./admin.css";
+import BusesPage from "./buses/[id]/page";
+import RoutesPage from "./routes/[id]/page";
+import BookingsPage from "./bookings/page";
+import SettingsPage from "./settings/page";
 
-type MenuName = 'Dashboard' | 'Buses' | 'Routes' | 'Schedules' | 'Bookings' | 'Passengers' | 'Payments' |  'Reports' | 'Settings';
+type MenuName =
+  | "Dashboard"
+  | "Buses"
+  | "Routes"
+  | "Schedules"
+  | "Bookings"
+  | "Passengers"
+  | "Payments"
+  | "Reports"
+  | "Settings";
 
 interface MenuItem {
   name: MenuName;
@@ -35,72 +44,61 @@ interface Stat {
   subtitle: string;
   icon: React.ElementType;
   color: string;
-  
 }
 
-
-
-
 export default function AdminPanel() {
-  const [activeMenu, setActiveMenu] = useState<MenuName>('Dashboard');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [activeMenu, setActiveMenu] = useState<MenuName>("Dashboard");
+  const [searchQuery, setSearchQuery] = useState("");
 
   const menuItems: MenuItem[] = [
-    { name: 'Dashboard', icon: Activity },
-    { name: 'Buses', icon: Bus },
-    { name: 'Routes', icon: MapPin },
-    { name: 'Schedules', icon: Calendar },
-    { name: 'Bookings', icon: FileText },
-    { name: 'Passengers', icon: UserCheck },
-    { name: 'Payments', icon: CreditCard },
-    { name: 'Reports', icon: BookOpen },
-    { name: 'Settings', icon: Settings },
+    { name: "Dashboard", icon: Activity },
+    { name: "Buses", icon: Bus },
+    { name: "Routes", icon: MapPin },
+    { name: "Schedules", icon: Calendar },
+    { name: "Bookings", icon: FileText },
+    { name: "Passengers", icon: UserCheck },
+    { name: "Payments", icon: CreditCard },
+    { name: "Reports", icon: BookOpen },
+    { name: "Settings", icon: Settings },
   ];
 
   const stats: Stat[] = [
     {
-      title: 'TOTAL BUSES',
-      value: '45',
-      subtitle: '40 active • 5 inactive',
+      title: "TOTAL BUSES",
+      value: "45",
+      subtitle: "40 active • 5 inactive",
       icon: Bus,
-      color: '#6366f1',
-      
+      color: "#6366f1",
     },
     {
-      title: 'TOTAL ROUTES',
-      value: '28',
-      subtitle: '22 active • 6 inactive',
+      title: "TOTAL ROUTES",
+      value: "28",
+      subtitle: "22 active • 6 inactive",
       icon: MapPin,
-      color: '#a855f7',
-      
+      color: "#a855f7",
     },
     {
-      title: 'TODAY\'S TRIPS',
-      value: '156',
-      subtitle: '132 completed • 24 ongoing',
+      title: "TODAY'S TRIPS",
+      value: "156",
+      subtitle: "132 completed • 24 ongoing",
       icon: Calendar,
-      color: '#10b981',
-     
+      color: "#10b981",
     },
     {
-      title: 'TODAY\'S BOOKINGS',
-      value: '342',
-      subtitle: '298 confirmed • 44 pending',
+      title: "TODAY'S BOOKINGS",
+      value: "342",
+      subtitle: "298 confirmed • 44 pending",
       icon: FileText,
-      color: '#f59e0b',
-      
+      color: "#f59e0b",
     },
     {
-      title: 'REVENUE TODAY',
-      value: '₹ 160',
-      subtitle: '₹ 1,50,000 this month',
+      title: "REVENUE TODAY",
+      value: "₹ 160",
+      subtitle: "₹ 1,50,000 this month",
       icon: IndianRupee,
-      color: '#14b8a6',
-      
-    }
+      color: "#14b8a6",
+    },
   ];
-
-  
 
   const renderDashboard = () => (
     <div className="admin-content">
@@ -108,7 +106,9 @@ export default function AdminPanel() {
       <div className="page-header">
         <div>
           <h1 className="page-title">Dashboard Overview</h1>
-          <p className="page-subtitle">Real-time insights into your bus transportation system</p>
+          <p className="page-subtitle">
+            Real-time insights into your bus transportation system
+          </p>
         </div>
         <div className="header-actions">
           <button className="btn-outline">
@@ -123,8 +123,8 @@ export default function AdminPanel() {
         {stats.map((stat, index) => {
           const Icon = stat.icon;
           return (
-            <div 
-              key={index} 
+            <div
+              key={index}
               className="stat-card"
               style={{ animationDelay: `${index * 0.1}s` }}
             >
@@ -133,9 +133,8 @@ export default function AdminPanel() {
                   <h3 className="stat-title">{stat.title}</h3>
                   <p className="stat-value">{stat.value}</p>
                   <p className="stat-subtitle">{stat.subtitle}</p>
-                  
                 </div>
-                <div 
+                <div
                   className="stat-icon"
                   style={{ backgroundColor: `${stat.color}20` }}
                 >
@@ -146,7 +145,6 @@ export default function AdminPanel() {
           );
         })}
       </div>
-
 
       {/* Quick Actions */}
       <div className="quick-actions">
@@ -168,22 +166,22 @@ export default function AdminPanel() {
       </div>
     </div>
   );
-const renderContent = () => {
-  switch(activeMenu) {
-    case 'Dashboard': 
-      return renderDashboard();
-    case 'Buses': 
-      return <BusesPage />;
-    case 'Routes': 
-      return <RoutesPage />;
-    case 'Bookings': 
-      return <BookingsPage />;
-    // case 'Settings':
-    //   return <SettingsPage />
-    default: 
-      return renderDashboard();
-  }
-};
+  const renderContent = () => {
+    switch (activeMenu) {
+      case "Dashboard":
+        return renderDashboard();
+      case "Buses":
+        return <BusesPage />;
+      case "Routes":
+        return <RoutesPage />;
+      case "Bookings":
+        return <BookingsPage />;
+      case "Settings":
+        return <SettingsPage />;
+      default:
+        return renderDashboard();
+    }
+  };
 
   return (
     <div className="admin-layout">
@@ -207,7 +205,7 @@ const renderContent = () => {
               <button
                 key={item.name}
                 onClick={() => setActiveMenu(item.name)}
-                className={`nav-item ${isActive ? 'nav-item-active' : ''}`}
+                className={`nav-item ${isActive ? "nav-item-active" : ""}`}
               >
                 <Icon className="w-5 h-5" />
                 <span className="nav-text">{item.name}</span>

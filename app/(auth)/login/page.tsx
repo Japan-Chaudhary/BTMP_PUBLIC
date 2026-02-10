@@ -1,22 +1,30 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
-import Link from 'next/link';
-import { createClient } from '@/lib/supabase/client';
-import { Mail, Lock, Eye, EyeOff, AlertCircle, Loader2, Bus } from 'lucide-react';
-import './login.css';
+import { useState, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/client";
+import {
+  Mail,
+  Lock,
+  Eye,
+  EyeOff,
+  AlertCircle,
+  Loader2,
+  Bus,
+} from "lucide-react";
+import "./login.css";
 
 export default function LoginPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectTo = searchParams.get('redirect') || '/student';
+  const redirectTo = searchParams.get("redirect") || "/student";
 
   const [formData, setFormData] = useState({
-    email: '',
-    password: '',
+    email: "",
+    password: "",
   });
-  
+
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -27,7 +35,9 @@ export default function LoginPage() {
   // Check if already logged in
   useEffect(() => {
     const checkUser = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
       if (user) {
         router.push(redirectTo);
       }
@@ -37,7 +47,7 @@ export default function LoginPage() {
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
       [name]: value,
     }));
@@ -47,19 +57,19 @@ export default function LoginPage() {
 
   const validateForm = (): boolean => {
     if (!formData.email || !formData.password) {
-      setError('Please fill in all fields');
+      setError("Please fill in all fields");
       return false;
     }
 
     // Basic email validation
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(formData.email)) {
-      setError('Please enter a valid email address');
+      setError("Please enter a valid email address");
       return false;
     }
 
     if (formData.password.length < 6) {
-      setError('Password must be at least 6 characters');
+      setError("Password must be at least 6 characters");
       return false;
     }
 
@@ -68,25 +78,26 @@ export default function LoginPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!validateForm()) return;
 
     setLoading(true);
     setError(null);
 
     try {
-      const { data, error: signInError } = await supabase.auth.signInWithPassword({
-        email: formData.email,
-        password: formData.password,
-      });
+      const { data, error: signInError } =
+        await supabase.auth.signInWithPassword({
+          email: formData.email,
+          password: formData.password,
+        });
 
       if (signInError) {
         throw signInError;
       }
 
       if (data.user) {
-        setSuccess('Login successful! Redirecting...');
-        
+        setSuccess("Login successful! Redirecting...");
+
         // Small delay to show success message
         setTimeout(() => {
           router.push(redirectTo);
@@ -94,15 +105,17 @@ export default function LoginPage() {
         }, 1000);
       }
     } catch (err: any) {
-      console.error('Login error:', err);
-      
+      console.error("Login error:", err);
+
       // Handle specific error messages
-      if (err.message.includes('Invalid login credentials')) {
-        setError('Invalid email or password. Please try again.');
-      } else if (err.message.includes('Email not confirmed')) {
-        setError('Please verify your email address before logging in.');
+      if (err.message.includes("Invalid login credentials")) {
+        setError("Invalid email or password. Please try again.");
+      } else if (err.message.includes("Email not confirmed")) {
+        setError("Please verify your email address before logging in.");
       } else {
-        setError(err.message || 'An error occurred during login. Please try again.');
+        setError(
+          err.message || "An error occurred during login. Please try again.",
+        );
       }
     } finally {
       setLoading(false);
@@ -121,13 +134,14 @@ export default function LoginPage() {
               </div>
               <h1 className="login-logo-text">BusTrack Pro</h1>
             </div>
-            
+
             <h2 className="login-branding-title">
               Welcome Back to Campus Transport
             </h2>
-            
+
             <p className="login-branding-subtitle">
-              Sign in to access your bus pass, view schedules, and manage your transportation needs.
+              Sign in to access your bus pass, view schedules, and manage your
+              transportation needs.
             </p>
 
             <div className="login-features">
@@ -204,7 +218,7 @@ export default function LoginPage() {
                 <div className="login-input-wrapper">
                   <Lock className="login-input-icon" />
                   <input
-                    type={showPassword ? 'text' : 'password'}
+                    type={showPassword ? "text" : "password"}
                     id="password"
                     name="password"
                     value={formData.password}
@@ -220,7 +234,9 @@ export default function LoginPage() {
                     onClick={() => setShowPassword(!showPassword)}
                     className="login-password-toggle"
                     disabled={loading}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    aria-label={
+                      showPassword ? "Hide password" : "Show password"
+                    }
                   >
                     {showPassword ? (
                       <EyeOff className="w-5 h-5" />
@@ -258,7 +274,7 @@ export default function LoginPage() {
                     Signing in...
                   </>
                 ) : (
-                  'Sign In'
+                  "Sign In"
                 )}
               </button>
             </form>
