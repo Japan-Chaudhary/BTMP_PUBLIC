@@ -1,63 +1,75 @@
-import { type NextRequest, NextResponse } from 'next/server';
-import { updateSession } from '@/lib/supabase/middleware';
-import { createServerClient } from '@supabase/ssr';
+
+import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
+import { verifyToken } from '@/lib/auth/jwt';
 
 export async function proxy(request: NextRequest) {
-  // Update session
-  const response = await updateSession(request);
+  const { pathname } = request.nextUrl;
+  
+  // Get auth token from cookies
+  const token = request.cookies.get('auth_token')?.value;
+  const session = token ? verifyToken(token) : null;
 
-  // Create supabase client
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        get(name: string) {
-          return request.cookies.get(name)?.value;
-        },
-        set(name: string, value: string, options: any) {
-          // Not needed for reading auth state
-        },
-        remove(name: string, options: any) {
-          // Not needed for reading auth state
-        },
-      },
+  // Define route access
+  const isAuthPage = pathname.startsWith('/login') || 
+                     pathname.startsWith('/register') ||
+                     pathname.startsWith('/forgot-password') ||
+                     pathname.startsWith('/reset-password');
+  
+  const isStudentRoute = pathname.startsWith('/student');
+  const isAdminRoute = pathname.startsWith('/admin');
+  const isStaffRoute = pathname.startsWith('/transport-staff');
+  
+  const isProtectedRoute = isStudentRoute || isAdminRoute || isStaffRoute;
+
+  // ============================================
+  // REDIRECT LOGIC
+  // ============================================
+
+  // 1. If user is logged in and tries to access auth pages
+  if (isAuthPage && session) {
+    // Redirect to their dashboard based on role
+    if (session.role === 'student') {
+      return NextResponse.redirect(new URL('/student', request.url));
+    } else if (session.role === 'admin') {
+      return NextResponse.redirect(new URL('/admin', request.url));
+    } else if (session.role === 'transport_staff') {
+      return NextResponse.redirect(new URL('/transport-staff', request.url));
     }
-  );
+  }
 
-  // Get current user
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  const isAuthPage = request.nextUrl.pathname.startsWith('/login') || 
-                     request.nextUrl.pathname.startsWith('/register');
-  const isProtectedRoute = 
-    request.nextUrl.pathname.startsWith('/student') ||
-    request.nextUrl.pathname.startsWith('/admin') ||
-    request.nextUrl.pathname.startsWith('/transport-staff');
-
-  // Redirect logic
-  if (isProtectedRoute && !user) {
-    // Redirect to login if accessing protected route without auth
+  // 2. If user is not logged in and tries to access protected routes
+  if (isProtectedRoute && !session) {
     const redirectUrl = new URL('/login', request.url);
-    redirectUrl.searchParams.set('redirect', request.nextUrl.pathname);
+    redirectUrl.searchParams.set('redirect', pathname);
     return NextResponse.redirect(redirectUrl);
   }
 
-  if (isAuthPage && user) {
-    // Redirect to dashboard if already logged in
-    // TODO: Redirect based on user role
-    return NextResponse.redirect(new URL('/student', request.url));
+  // 3. Role-based access control
+  if (session && isProtectedRoute) {
+    // Student trying to access admin/staff routes
+    if (session.role === 'student' && (isAdminRoute || isStaffRoute)) {
+      return NextResponse.redirect(new URL('/student', request.url));
+    }
+    
+    // Admin trying to access student/staff routes
+    if (session.role === 'admin' && (isStudentRoute || isStaffRoute)) {
+      return NextResponse.redirect(new URL('/admin', request.url));
+    }
+    
+    // Staff trying to access student/admin routes
+    if (session.role === 'transport_staff' && (isStudentRoute || isAdminRoute)) {
+      return NextResponse.redirect(new URL('/transport-staff', request.url));
+    }
   }
 
-  return response;
+  return NextResponse.next();
 }
 
 export const config = {
   matcher: [
     /*
-     * Match all request paths except for the ones starting with:
+     * Match all request paths except:
      * - _next/static (static files)
      * - _next/image (image optimization files)
      * - favicon.ico (favicon file)

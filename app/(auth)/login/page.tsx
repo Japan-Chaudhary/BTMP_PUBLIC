@@ -1,9 +1,13 @@
+// ============================================
+// FILE: app/(auth)/login/page.tsx
+// PURPOSE: Login page with MongoDB/JWT authentication
+// ============================================
+
 "use client";
 
 import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/client";
 import {
   Mail,
   Lock,
@@ -12,13 +16,18 @@ import {
   AlertCircle,
   Loader2,
   Bus,
+  CheckCircle2,
 } from "lucide-react";
 import "./login.css";
 
 export default function LoginPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectTo = searchParams.get("redirect") || "/student";
+
+  // Check for success messages from URL params
+  const verified = searchParams.get("verified");
+  const resetSuccess = searchParams.get("reset");
+  const errorParam = searchParams.get("error");
 
   const [formData, setFormData] = useState({
     email: "",
@@ -30,20 +39,27 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
-  const supabase = createClient();
-
-  // Check if already logged in
+  // Show success/error messages from URL params
   useEffect(() => {
-    const checkUser = async () => {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (user) {
-        router.push(redirectTo);
+    if (verified === "true") {
+      setSuccess("Email verified successfully! You can now sign in.");
+    }
+    if (resetSuccess === "success") {
+      setSuccess(
+        "Password reset successful! Please sign in with your new password.",
+      );
+    }
+    if (errorParam) {
+      if (errorParam === "verification_failed") {
+        setError("Email verification failed. Please try again.");
+      } else if (
+        errorParam === "invalid_token" ||
+        errorParam === "invalid_or_expired_token"
+      ) {
+        setError("Invalid or expired verification link.");
       }
-    };
-    checkUser();
-  }, [router, redirectTo, supabase.auth]);
+    }
+  }, [verified, resetSuccess, errorParam]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -53,6 +69,7 @@ export default function LoginPage() {
     }));
     // Clear errors when user types
     if (error) setError(null);
+    if (success) setSuccess(null);
   };
 
   const validateForm = (): boolean => {
@@ -83,40 +100,39 @@ export default function LoginPage() {
 
     setLoading(true);
     setError(null);
+    setSuccess(null);
 
     try {
-      const { data, error: signInError } =
-        await supabase.auth.signInWithPassword({
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
           email: formData.email,
           password: formData.password,
-        });
+        }),
+      });
 
-      if (signInError) {
-        throw signInError;
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Login failed");
       }
 
-      if (data.user) {
+      if (data.success) {
         setSuccess("Login successful! Redirecting...");
 
-        // Small delay to show success message
+        // Redirect based on user role from API response
         setTimeout(() => {
-          router.push(redirectTo);
-          router.refresh();
+          window.location.href = data.data.redirectTo;
         }, 1000);
       }
     } catch (err: any) {
       console.error("Login error:", err);
 
       // Handle specific error messages
-      if (err.message.includes("Invalid login credentials")) {
-        setError("Invalid email or password. Please try again.");
-      } else if (err.message.includes("Email not confirmed")) {
-        setError("Please verify your email address before logging in.");
-      } else {
-        setError(
-          err.message || "An error occurred during login. Please try again.",
-        );
-      }
+      setError(
+        err.message || "An error occurred during login. Please try again.",
+      );
     } finally {
       setLoading(false);
     }
@@ -182,7 +198,7 @@ export default function LoginPage() {
             {/* Success Message */}
             {success && (
               <div className="login-alert login-alert-success">
-                <div className="login-success-icon">✓</div>
+                <CheckCircle2 className="w-5 h-5" />
                 <span>{success}</span>
               </div>
             )}
@@ -201,7 +217,7 @@ export default function LoginPage() {
                     name="email"
                     value={formData.email}
                     onChange={handleInputChange}
-                    placeholder="your.email@Gnu.ac.in"
+                    placeholder="your.email@gnu.ac.in"
                     className="login-input"
                     disabled={loading}
                     autoComplete="email"
