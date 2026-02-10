@@ -115,7 +115,7 @@ function formatDuration(minutes: number) {
   return `${h}h ${m}m`;
 }
 
-const QUICK_CHIPS = ['kanodar', 'siddpur', 'Aroma circle (Palanpur)', 'Kherva', 'unjha'];
+const QUICK_CHIPS = ['Kanodar', 'Siddpur', 'Aroma Circle (Palanpur)', 'Kherva', 'Unjha'];
 
 export default function BusFinderPage() {
   const [searchInput, setSearchInput] = useState('');
