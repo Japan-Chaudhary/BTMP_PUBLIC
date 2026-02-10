@@ -7,7 +7,6 @@ A comprehensive web-based bus management system designed to streamline bus opera
 - **Bus Fleet Management** - Add, update, and manage bus information
 - **Route Management** - Create and manage bus routes with schedules
 - **Booking System** - Handle passenger bookings and reservations
-- **Driver Management** - Manage driver details and assignments
 - **Reporting & Analytics** - Generate reports for operational insights
 - **User Authentication** - Secure login system for administrators and staff
 
@@ -27,15 +26,15 @@ Before running this project, ensure you have the following installed:
 - **Node.js** (v14.x or higher)
 - **npm** (v6.x or higher)
 - **Git** (latest version)
-- **Database** (MongoDB/MySQL/PostgreSQL - based on your configuration)
+- **Database** (MongoDB)
 
 ## Getting Started
 
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/your-username/bus-management-system.git
-cd bus-management-system
+git clone https://github.com/Japan-Chaudhary/BTMP_PUBLIC.git
+cd BTMP_PUBLIC
 ```
 
 ### 2. Install Dependencies
