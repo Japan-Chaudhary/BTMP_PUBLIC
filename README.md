@@ -6,25 +6,26 @@ A comprehensive web-based bus management system designed to streamline bus opera
 
 - **Bus Fleet Management** - Add, update, and manage bus information
 - **Route Management** - Create and manage bus routes with schedules
-- **Booking System** - Handle passenger bookings and reservations
+- **Booking System** - Handle Students bookings and reservations
+- **Student Bus Pass** - Handle Student`s Digital Pass and Payments
 - **Reporting & Analytics** - Generate reports for operational insights
-- **User Authentication** - Secure login system for administrators and staff
+- **User Authentication** - Secure login system for administrators, students and staff
 
 > **Note:** This version does not include live bus tracking functionality.
 
 ## Tech Stack
 
-- **Frontend:** React.js / Next.js (or your specific framework)
+- **Frontend:** React.js / Next.js
 - **Backend:** Node.js with Express
-- **Database:** MongoDB / MySQL / PostgreSQL (specify your choice)
+- **Database:** MongoDB
 - **Package Manager:** npm
 
 ## Prerequisites
 
 Before running this project, ensure you have the following installed:
 
-- **Node.js** (v14.x or higher)
-- **npm** (v6.x or higher)
+- **Node.js** (v23.x or higher)
+- **npm** (v10.x or higher)
 - **Git** (latest version)
 - **Database** (MongoDB)
 
