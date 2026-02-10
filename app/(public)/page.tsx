@@ -389,7 +389,7 @@ export default function LandingPage() {
               className={`landing-testimonial-card-large ${visibleSections.has("testimonials") ? "visible" : ""}`}
             >
               <div className="landing-testimonial-quote-icon">&quot;</div>
-              <div className="m-5 landing-testimonial-stars">
+              <div className="m-10 sm:m-5 landing-testimonial-stars">
                 {[...Array(testimonials[currentTestimonial].rating)].map(
                   (_, i) => (
                     <Star
@@ -432,7 +432,7 @@ export default function LandingPage() {
             </div>
           </div>
 
-          {/* All Testimonials Grid */}
+          {/* All Testimonials Grid
           <div className="landing-testimonials-grid">
             {testimonials.map((testimonial, index) => (
               <div
@@ -468,7 +468,7 @@ export default function LandingPage() {
                 </div>
               </div>
             ))}
-          </div>
+          </div> */}
         </div>
       </section>
 
