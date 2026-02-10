@@ -431,44 +431,6 @@ export default function LandingPage() {
               ))}
             </div>
           </div>
-
-          {/* All Testimonials Grid
-          <div className="landing-testimonials-grid">
-            {testimonials.map((testimonial, index) => (
-              <div
-                key={index}
-                className={`landing-testimonial-card ${visibleSections.has("testimonials") ? "visible" : ""}`}
-                style={{ animationDelay: `${index * 0.15}s` }}
-              >
-                <div className="landing-testimonial-stars">
-                  {[...Array(testimonial.rating)].map((_, i) => (
-                    <Star
-                      key={i}
-                      className="w-5 h-5 fill-current text-yellow-400"
-                    />
-                  ))}
-                </div>
-                <p className="landing-testimonial-content">
-                  &quot;{testimonial.content}&quot;
-                </p>
-                <div className="landing-testimonial-author">
-                  <div
-                    className={`landing-author-avatar-small bg-linear-to-br ${testimonial.gradient}`}
-                  >
-                    {testimonial.avatar}
-                  </div>
-                  <div>
-                    <div className="landing-author-name">
-                      {testimonial.name}
-                    </div>
-                    <div className="landing-author-role">
-                      {testimonial.role}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div> */}
         </div>
       </section>
 
