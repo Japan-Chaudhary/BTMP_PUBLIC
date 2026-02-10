@@ -1,4 +1,4 @@
-T# Bus Management System
+# Bus Management System
 
 A comprehensive web-based bus management system designed to streamline bus operations, scheduling, and administration. This system provides an efficient solution for managing bus fleets, routes, bookings, and related operations.
 
