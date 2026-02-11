@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { useRouter } from "next/navigation";
 import {
   LayoutDashboard,
   User,
@@ -28,54 +28,57 @@ import {
 import "./dashboard.css";
 
 interface Bus {
-  id: string;
-  bus_number: string;
-  route_name: string;
-  next_stop: string;
+  _id: string;
+  busNumber: string;
+  routeName: string;
+  nextStop: string;
   status: string;
-  estimated_time: string;
-  route_id: string;
+  estimatedTime: string;
+  routeId: string;
 }
 
 interface Route {
-  id: string;
-  route_number: string;
-  route_name: string;
+  _id: string;
+  routeNumber: string;
+  routeName: string;
   description: string;
   color: string;
 }
 
 interface Schedule {
-  id: string;
-  departure_time: string;
-  route_name: string;
-  stops_description: string;
+  _id: string;
+  departureTime: string;
+  routeName: string;
+  stopsDescription: string;
   status: string;
-  route_id: string;
+  routeId: string;
 }
 
 interface Student {
-  id: string;
-  full_name: string;
-  student_id: string;
-  email: string;
-  phone: string;
-  department: string;
-  year: string;
-  address: string;
+  _id: string;
+  firstName: string;
+  lastName: string;
+  enrollmentNumber: string;
+  email?: string;
+  mobileNumber: string;
+  city: string;
+  department?: string;
+  address?: string;
 }
 
 interface BusPass {
-  id: string;
-  pass_number: string;
-  valid_from: string;
-  valid_until: string;
+  _id: string;
+  passNumber: string;
+  validFrom: string;
+  validUntil: string;
   status: string;
-  pass_type: string;
-  route_access: string;
+  passType: string;
+  routeAccess: string;
+  totalTrips: number;
 }
 
 export default function StudentDashboard() {
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState("dashboard");
   const [searchQuery, setSearchQuery] = useState("");
   const [emailAlerts, setEmailAlerts] = useState(true);
@@ -88,8 +91,6 @@ export default function StudentDashboard() {
   const [student, setStudent] = useState<Student | null>(null);
   const [busPass, setBusPass] = useState<BusPass | null>(null);
   const [loading, setLoading] = useState(true);
-
-  const supabase = createClient();
 
   useEffect(() => {
     fetchAllData();
@@ -114,14 +115,12 @@ export default function StudentDashboard() {
 
   const fetchBuses = async () => {
     try {
-      const { data, error } = await supabase
-        .from("buses")
-        .select("*")
-        .eq("status", "active")
-        .limit(4);
+      const response = await fetch("/api/buses?status=active&limit=4");
+      const result = await response.json();
 
-      if (error) throw error;
-      setBuses(data || []);
+      if (result.success) {
+        setBuses(result.data);
+      }
     } catch (error) {
       console.error("Error fetching buses:", error);
     }
@@ -129,13 +128,12 @@ export default function StudentDashboard() {
 
   const fetchRoutes = async () => {
     try {
-      const { data, error } = await supabase
-        .from("routes")
-        .select("*")
-        .order("route_number", { ascending: true });
+      const response = await fetch("/api/routes?active=true");
+      const result = await response.json();
 
-      if (error) throw error;
-      setRoutes(data || []);
+      if (result.success) {
+        setRoutes(result.data);
+      }
     } catch (error) {
       console.error("Error fetching routes:", error);
     }
@@ -143,14 +141,12 @@ export default function StudentDashboard() {
 
   const fetchSchedules = async () => {
     try {
-      const { data, error } = await supabase
-        .from("schedules")
-        .select("*")
-        .order("departure_time", { ascending: true })
-        .limit(5);
+      const response = await fetch("/api/schedules?limit=5");
+      const result = await response.json();
 
-      if (error) throw error;
-      setSchedules(data || []);
+      if (result.success) {
+        setSchedules(result.data);
+      }
     } catch (error) {
       console.error("Error fetching schedules:", error);
     }
@@ -158,19 +154,11 @@ export default function StudentDashboard() {
 
   const fetchStudentData = async () => {
     try {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
+      const response = await fetch("/api/student/profile");
+      const result = await response.json();
 
-      if (user) {
-        const { data, error } = await supabase
-          .from("students")
-          .select("*")
-          .eq("user_id", user.id)
-          .single();
-
-        if (error) throw error;
-        setStudent(data);
+      if (result.success) {
+        setStudent(result.data);
       }
     } catch (error) {
       console.error("Error fetching student data:", error);
@@ -179,20 +167,11 @@ export default function StudentDashboard() {
 
   const fetchBusPass = async () => {
     try {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
+      const response = await fetch("/api/student/bus-pass");
+      const result = await response.json();
 
-      if (user) {
-        const { data, error } = await supabase
-          .from("bus_passes")
-          .select("*")
-          .eq("student_id", user.id)
-          .eq("status", "active")
-          .single();
-
-        if (error) throw error;
-        setBusPass(data);
+      if (result.success) {
+        setBusPass(result.data);
       }
     } catch (error) {
       console.error("Error fetching bus pass:", error);
@@ -200,8 +179,51 @@ export default function StudentDashboard() {
   };
 
   const handleLogout = async () => {
-    await supabase.auth.signOut();
-    window.location.href = "/login";
+    try {
+      const response = await fetch("/api/auth/logout", {
+        method: "POST",
+      });
+
+      if (response.ok) {
+        router.push("/login");
+      }
+    } catch (error) {
+      console.error("Logout error:", error);
+    }
+  };
+
+  const handleUpdateProfile = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+
+    try {
+      const response = await fetch("/api/student/profile", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          firstName: formData.get("firstName"),
+          lastName: formData.get("lastName"),
+          mobileNumber: formData.get("mobileNumber"),
+          city: formData.get("city"),
+          department: formData.get("department"),
+          address: formData.get("address"),
+        }),
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        setStudent(result.data);
+        alert("Profile updated successfully!");
+      } else {
+        alert("Failed to update profile");
+      }
+    } catch (error) {
+      console.error("Update profile error:", error);
+      alert("An error occurred while updating profile");
+    }
   };
 
   const menuItems = [
@@ -256,7 +278,7 @@ export default function StudentDashboard() {
     },
     {
       label: "Total Trips",
-      value: "124",
+      value: busPass?.totalTrips?.toString() || "0",
       icon: <TrendingUp className="w-6 h-6" />,
       color: "#f59e0b",
     },
@@ -334,19 +356,23 @@ export default function StudentDashboard() {
     });
   };
 
+  const getFullName = () => {
+    if (!student) return "Student";
+    return `${student.firstName} ${student.lastName}`;
+  };
+
   const renderDashboard = () => (
     <div className="dashboard-content">
       <div className="hero-section">
         <div className="hero-content">
           <div className="hero-badge">Current Semester: Spring 2026</div>
           <h1 className="hero-title">
-            Ready for your next trip,{" "}
-            {student?.full_name?.split(" ")[0] || "Student"}?
+            Ready for your next trip, {student?.firstName || "Student"}?
           </h1>
           <p className="hero-subtitle">
             Your pass{" "}
             {busPass
-              ? `expires on ${formatDate(busPass.valid_until)}`
+              ? `expires on ${formatDate(busPass.validUntil)}`
               : "is not active"}
           </p>
           <div className="hero-actions">
@@ -392,80 +418,92 @@ export default function StudentDashboard() {
     <div className="dashboard-content">
       <div className="card profile-card">
         <h2 className="profile-heading">Your Profile</h2>
-        <div className="profile-grid">
-          <div className="profile-avatar-section">
-            <div className="profile-avatar">
-              <User style={{ width: "64px", height: "64px" }} />
+        <form onSubmit={handleUpdateProfile}>
+          <div className="profile-grid">
+            <div className="profile-avatar-section">
+              <div className="profile-avatar">
+                <User style={{ width: "64px", height: "64px" }} />
+              </div>
+              <button type="button" className="btn-outline">
+                Change Photo
+              </button>
             </div>
-            <button className="btn-outline">Change Photo</button>
+            <div className="profile-form">
+              <div className="form-row">
+                <div className="form-group">
+                  <label className="form-label">First Name</label>
+                  <input
+                    type="text"
+                    name="firstName"
+                    defaultValue={student?.firstName || ""}
+                    className="form-input"
+                  />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Last Name</label>
+                  <input
+                    type="text"
+                    name="lastName"
+                    defaultValue={student?.lastName || ""}
+                    className="form-input"
+                  />
+                </div>
+              </div>
+              <div className="form-row">
+                <div className="form-group">
+                  <label className="form-label">Enrollment Number</label>
+                  <input
+                    type="text"
+                    defaultValue={student?.enrollmentNumber || ""}
+                    className="form-input"
+                    disabled
+                  />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Phone Number</label>
+                  <input
+                    type="tel"
+                    name="mobileNumber"
+                    defaultValue={student?.mobileNumber || ""}
+                    className="form-input"
+                  />
+                </div>
+              </div>
+              <div className="form-row">
+                <div className="form-group">
+                  <label className="form-label">Department</label>
+                  <input
+                    type="text"
+                    name="department"
+                    defaultValue={student?.department || ""}
+                    className="form-input"
+                  />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">City</label>
+                  <input
+                    type="text"
+                    name="city"
+                    defaultValue={student?.city || ""}
+                    className="form-input"
+                  />
+                </div>
+              </div>
+              <div className="form-group">
+                <label className="form-label">Home Address</label>
+                <input
+                  type="text"
+                  name="address"
+                  defaultValue={student?.address || ""}
+                  className="form-input"
+                />
+              </div>
+              <button type="submit" className="btn-primary btn-full">
+                Save Changes
+              </button>
+            </div>
           </div>
-          <div className="profile-form">
-            <div className="form-row">
-              <div className="form-group">
-                <label className="form-label">Full Name</label>
-                <input
-                  type="text"
-                  defaultValue={student?.full_name || ""}
-                  className="form-input"
-                />
-              </div>
-              <div className="form-group">
-                <label className="form-label">Student ID</label>
-                <input
-                  type="text"
-                  defaultValue={student?.student_id || ""}
-                  className="form-input"
-                  disabled
-                />
-              </div>
-            </div>
-            <div className="form-row">
-              <div className="form-group">
-                <label className="form-label">Email Address</label>
-                <input
-                  type="email"
-                  defaultValue={student?.email || ""}
-                  className="form-input"
-                />
-              </div>
-              <div className="form-group">
-                <label className="form-label">Phone Number</label>
-                <input
-                  type="tel"
-                  defaultValue={student?.phone || ""}
-                  className="form-input"
-                />
-              </div>
-            </div>
-            <div className="form-row">
-              <div className="form-group">
-                <label className="form-label">Department</label>
-                <input
-                  type="text"
-                  defaultValue={student?.department || ""}
-                  className="form-input"
-                />
-              </div>
-              <div className="form-group">
-                <label className="form-label">Year</label>
-                <input
-                  type="text"
-                  defaultValue={student?.year || ""}
-                  className="form-input"
-                />
-              </div>
-            </div>
-            <div className="form-group">
-              <label className="form-label">Home Address</label>
-              <input
-                type="text"
-                defaultValue={student?.address || ""}
-                className="form-input"
-              />
-            </div>
-            <button className="btn-primary btn-full">Save Changes</button>
-          </div>
-        </div>
+        </form>
       </div>
     </div>
   );
@@ -486,8 +524,8 @@ export default function StudentDashboard() {
               Loading schedules...
             </div>
           ) : schedules.length > 0 ? (
-            schedules.map((schedule, idx) => {
-              const time = new Date(schedule.departure_time);
+            schedules.map((schedule) => {
+              const time = new Date(schedule.departureTime);
               const hour = time
                 .toLocaleTimeString("en-US", {
                   hour: "2-digit",
@@ -507,7 +545,7 @@ export default function StudentDashboard() {
                 parseInt(hour) > 12 ? parseInt(hour) - 12 : hour;
 
               return (
-                <div key={schedule.id} className="schedule-item">
+                <div key={schedule._id} className="schedule-item">
                   <div className="schedule-time">
                     <div className="schedule-hour">
                       {displayHour}:{minute}
@@ -516,11 +554,11 @@ export default function StudentDashboard() {
                   </div>
                   <div className="schedule-details">
                     <div className="schedule-route-name">
-                      {schedule.route_name}
+                      {schedule.routeName}
                     </div>
                     <div className="schedule-stops">
                       <RouteIcon className="w-4 h-4" />
-                      {schedule.stops_description}
+                      {schedule.stopsDescription}
                     </div>
                   </div>
                   <div
@@ -557,7 +595,7 @@ export default function StudentDashboard() {
           <div className="pass-header">
             <div>
               <div className="pass-type">
-                {busPass?.pass_type?.toUpperCase() || "BUS PASS"}
+                {busPass?.passType?.toUpperCase() || "BUS PASS"}
               </div>
               <div
                 style={{
@@ -579,11 +617,9 @@ export default function StudentDashboard() {
           </div>
 
           <div className="pass-student-info">
-            <div className="pass-student-name">
-              {student?.full_name || "Student Name"}
-            </div>
+            <div className="pass-student-name">{getFullName()}</div>
             <div className="pass-student-id">
-              ID: {student?.student_id || "N/A"}
+              ID: {student?.enrollmentNumber || "N/A"}
             </div>
           </div>
 
@@ -591,25 +627,25 @@ export default function StudentDashboard() {
             <div className="pass-detail">
               <div className="pass-detail-label">Valid From</div>
               <div className="pass-detail-value">
-                {busPass ? formatDate(busPass.valid_from) : "N/A"}
+                {busPass ? formatDate(busPass.validFrom) : "N/A"}
               </div>
             </div>
             <div className="pass-detail">
               <div className="pass-detail-label">Valid Until</div>
               <div className="pass-detail-value">
-                {busPass ? formatDate(busPass.valid_until) : "N/A"}
+                {busPass ? formatDate(busPass.validUntil) : "N/A"}
               </div>
             </div>
             <div className="pass-detail">
               <div className="pass-detail-label">Route Access</div>
               <div className="pass-detail-value">
-                {busPass?.route_access || "N/A"}
+                {busPass?.routeAccess || "N/A"}
               </div>
             </div>
             <div className="pass-detail">
               <div className="pass-detail-label">Pass Number</div>
               <div className="pass-detail-value">
-                {busPass?.pass_number || "N/A"}
+                {busPass?.passNumber || "N/A"}
               </div>
             </div>
           </div>
@@ -643,9 +679,8 @@ export default function StudentDashboard() {
               your phone for quick verification.
             </p>
             <p style={{ marginBottom: "1rem" }}>
-              Pass expires on{" "}
-              {busPass ? formatDate(busPass.valid_until) : "N/A"}. Renewal will
-              be available 14 days before expiration.
+              Pass expires on {busPass ? formatDate(busPass.validUntil) : "N/A"}
+              . Renewal will be available 14 days before expiration.
             </p>
             <p>
               For lost or damaged passes, contact the transport office
@@ -671,8 +706,8 @@ export default function StudentDashboard() {
           Loading routes...
         </div>
       ) : routes.length > 0 ? (
-        routes.map((route, idx) => (
-          <div key={route.id} className="route-card">
+        routes.map((route) => (
+          <div key={route._id} className="route-card">
             <div className="route-header">
               <div>
                 <div
@@ -697,10 +732,10 @@ export default function StudentDashboard() {
                       color: "#fff",
                     }}
                   >
-                    {route.route_number}
+                    {route.routeNumber}
                   </div>
                   <div>
-                    <div className="route-name">{route.route_name}</div>
+                    <div className="route-name">{route.routeName}</div>
                     <div className="route-description">{route.description}</div>
                   </div>
                 </div>

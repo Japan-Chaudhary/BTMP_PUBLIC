@@ -1,4 +1,3 @@
-
 import { NextRequest, NextResponse } from 'next/server';
 import { connectDB } from '@/lib/mongodb/client';
 import User from '@/lib/mongodb/models/User';
@@ -38,8 +37,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Check if account is active
-    if (!user.isActive) {
+    // Check if account is active (uncomment when isActive field is added)
+    if (user.isActive === false) {
       return NextResponse.json(
         { success: false, error: 'Account is deactivated' },
         { status: 403 }
@@ -58,19 +57,17 @@ export async function POST(request: NextRequest) {
     user.lastLogin = new Date();
     await user.save();
 
-    // Create session
+    // Create session - sets cookie named 'token'
     await setAuthCookie({
       userId: user._id.toString(),
       email: user.email,
       role: user.role,
     });
 
-    // Determine redirect URL based on role
+    // Determine redirect URL based on role - FULL PATH including /dashboard
     let redirectTo = '/student';
     if (user.role === 'admin') {
       redirectTo = '/admin';
-    } else if (user.role === 'transport_staff') {
-      redirectTo = '/transport-staff';
     }
 
     return NextResponse.json({

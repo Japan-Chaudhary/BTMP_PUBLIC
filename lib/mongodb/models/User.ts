@@ -1,18 +1,17 @@
-
-import mongoose, { Schema, Model } from 'mongoose';
+import mongoose, { Schema, Model, Document } from 'mongoose';
 import bcrypt from 'bcryptjs';
 
-export interface IUser extends mongoose.Document {
+export interface IUser extends Document {
   email: string;
   password: string;
-  role: 'student' | 'admin' | 'transport_staff';
-  isActive: boolean;
+  role: 'student' | 'admin' ;
   emailVerified: boolean;
+  isActive: boolean; // ← ADDED
+  lastLogin?: Date; // ← ADDED
   emailVerificationToken?: string;
   emailVerificationExpires?: Date;
   resetPasswordToken?: string;
   resetPasswordExpires?: Date;
-  lastLogin?: Date;
   createdAt: Date;
   updatedAt: Date;
   comparePassword(candidatePassword: string): Promise<boolean>;
@@ -22,70 +21,57 @@ const userSchema = new Schema<IUser>(
   {
     email: {
       type: String,
-      required: true,
+      required: [true, 'Email is required'],
       unique: true,
       lowercase: true,
       trim: true,
+      match: [/^\S+@\S+\.\S+$/, 'Please enter a valid email'],
     },
     password: {
       type: String,
-      required: true,
-      minlength: 8,
+      required: [true, 'Password is required'],
+      minlength: [8, 'Password must be at least 8 characters'],
     },
     role: {
       type: String,
-      enum: ['student', 'admin', 'transport_staff'],
-      default: 'student',
+      enum: ['student', 'admin', 'driver', 'transport_staff'],
       required: true,
-    },
-    isActive: {
-      type: Boolean,
-      default: true,
     },
     emailVerified: {
       type: Boolean,
       default: false,
     },
+    isActive: {
+      type: Boolean,
+      default: true, // ← ADDED: Users are active by default
+    },
+    lastLogin: {
+      type: Date, // ← ADDED: Track last login time
+    },
     emailVerificationToken: String,
     emailVerificationExpires: Date,
     resetPasswordToken: String,
     resetPasswordExpires: Date,
-    lastLogin: Date,
   },
   {
     timestamps: true,
   }
 );
 
-// Hash password before saving
-userSchema.pre('save', async function (next) {
-  if (!this.isModified('password')) return next();
+// Hash password before saving - Fixed: removed next parameter
+userSchema.pre('save', async function () {
+  if (!this.isModified('password')) return;
   
-  try {
-    const salt = await bcrypt.genSalt(10);
-    this.password = await bcrypt.hash(this.password, salt);
-    next();
-  } catch (error: any) {
-    next(error);
-  }
+  const salt = await bcrypt.genSalt(12);
+  this.password = await bcrypt.hash(this.password, salt);
 });
 
 // Compare password method
-userSchema.methods.comparePassword = async function (
-  candidatePassword: string
-): Promise<boolean> {
+userSchema.methods.comparePassword = async function (candidatePassword: string): Promise<boolean> {
   return bcrypt.compare(candidatePassword, this.password);
 };
 
-// Don't return password in JSON
-userSchema.methods.toJSON = function () {
-  const obj = this.toObject();
-  delete obj.password;
-  delete obj.emailVerificationToken;
-  delete obj.resetPasswordToken;
-  return obj;
-};
-
-const User: Model<IUser> = mongoose.models.User || mongoose.model<IUser>('User', userSchema);
+const User: Model<IUser> =
+  mongoose.models.User || mongoose.model<IUser>('User', userSchema);
 
 export default User;

@@ -7,7 +7,7 @@ const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d';
 export interface JWTPayload {
   userId: string;
   email: string;
-  role: 'student' | 'admin' | 'transport_staff';
+  role: 'student' | 'admin' ;
 }
 
 export function generateToken(payload: JWTPayload): string {

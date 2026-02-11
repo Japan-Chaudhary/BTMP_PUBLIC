@@ -1,13 +1,13 @@
-
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { verifyToken } from '@/lib/auth/jwt';
 
-export async function proxy(request: NextRequest) {
+// IMPORTANT: Function must be named "middleware" not "proxy"
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   
-  // Get auth token from cookies
-  const token = request.cookies.get('auth_token')?.value;
+  // Get auth token from cookies - MUST match the cookie name in session.ts
+  const token = request.cookies.get('token')?.value; // Changed from 'auth_token' to 'token'
   const session = token ? verifyToken(token) : null;
 
   // Define route access
@@ -20,7 +20,7 @@ export async function proxy(request: NextRequest) {
   const isAdminRoute = pathname.startsWith('/admin');
   const isStaffRoute = pathname.startsWith('/transport-staff');
   
-  const isProtectedRoute = isStudentRoute || isAdminRoute || isStaffRoute;
+  const isProtectedRoute = isStudentRoute || isAdminRoute ;
 
   // ============================================
   // REDIRECT LOGIC
@@ -33,8 +33,6 @@ export async function proxy(request: NextRequest) {
       return NextResponse.redirect(new URL('/student', request.url));
     } else if (session.role === 'admin') {
       return NextResponse.redirect(new URL('/admin', request.url));
-    } else if (session.role === 'transport_staff') {
-      return NextResponse.redirect(new URL('/transport-staff', request.url));
     }
   }
 
@@ -58,9 +56,7 @@ export async function proxy(request: NextRequest) {
     }
     
     // Staff trying to access student/admin routes
-    if (session.role === 'transport_staff' && (isStudentRoute || isAdminRoute)) {
-      return NextResponse.redirect(new URL('/transport-staff', request.url));
-    }
+   
   }
 
   return NextResponse.next();
@@ -74,7 +70,8 @@ export const config = {
      * - _next/image (image optimization files)
      * - favicon.ico (favicon file)
      * - public folder
+     * - api routes (let them handle their own auth)
      */
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    '/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
   ],
 };
