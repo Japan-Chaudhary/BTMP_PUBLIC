@@ -1,4 +1,3 @@
-
 import mongoose, { Schema, Model } from 'mongoose';
 
 export interface IAdmin extends mongoose.Document {
