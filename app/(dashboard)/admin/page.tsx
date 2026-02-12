@@ -21,6 +21,8 @@ import BusesPage from "./buses/[id]/page";
 import RoutesPage from "./routes/[id]/page";
 import BookingsPage from "./bookings/page";
 import SettingsPage from "./settings/page";
+import PassengersPage from "./passengers/page";
+
 
 type MenuName =
   | "Dashboard"
@@ -178,6 +180,8 @@ export default function AdminPanel() {
         return <BookingsPage />;
       case "Settings":
         return <SettingsPage />;
+      case "Passengers":
+          return <PassengersPage/>;
       default:
         return renderDashboard();
     }
