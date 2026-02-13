@@ -14,6 +14,7 @@ export function proxy(request: NextRequest) {
   const isAuthPage = pathname.startsWith('/login') || 
                      pathname.startsWith('/register') ||
                      pathname.startsWith('/forgot-password') ||
+                     pathname.startsWith('/forget-password') ||
                      pathname.startsWith('/reset-password');
   
   const isStudentRoute = pathname.startsWith('/student');
@@ -24,7 +25,6 @@ export function proxy(request: NextRequest) {
   // Admin register should only be accessible by existing admins
   const isAdminRegisterPage = pathname.startsWith('/admin-register');
 
-  
   const isProtectedRoute = isStudentRoute || isAdminRoute || isAdminRegisterPage;
 
   // ============================================
@@ -66,7 +66,6 @@ export function proxy(request: NextRequest) {
       redirectUrl.searchParams.set('error', 'access_denied');
       return NextResponse.redirect(redirectUrl);
     }
-   
   }
 
   return NextResponse.next();

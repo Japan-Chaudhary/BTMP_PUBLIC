@@ -1,7 +1,11 @@
-import LandingPage from "./(public)/page";
+import PublicLandingPage from "./(public)/page";
 
-export default function page() {
-  return (
-    <div><LandingPage /></div>
-  )
+interface PageProps {
+  searchParams: {
+    section?: string;
+  };
+}
+
+export default function Page({ searchParams }: PageProps) {
+  return <PublicLandingPage searchParams={searchParams} />;
 }
