@@ -39,3 +39,4 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+DYNAMIC_CONVERSION_ROADMAP.md

@@ -1,0 +1,574 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import {
+  Mail,
+  Lock,
+  Eye,
+  EyeOff,
+  AlertCircle,
+  Loader2,
+  User,
+  Phone,
+  MapPin,
+  Hash,
+  CheckCircle2,
+} from "lucide-react";
+
+type UserType = "student" | "faculty";
+
+interface FormData {
+  firstName: string;
+  lastName: string;
+  email: string;
+  confirmEmail: string;
+  mobileNumber: string;
+  enrollmentNumber: string;
+  city: string;
+  userType: UserType;
+  password: string;
+  confirmPassword: string;
+}
+
+interface RegisterFormProps {
+  initialStep?: number;
+  initialError?: string | null;
+}
+
+export default function RegisterForm({ 
+  initialStep = 1, 
+  initialError = null 
+}: RegisterFormProps) {
+  const router = useRouter();
+  const [currentStep, setCurrentStep] = useState(initialStep);
+  const [formData, setFormData] = useState<FormData>({
+    firstName: "",
+    lastName: "",
+    email: "",
+    confirmEmail: "",
+    mobileNumber: "",
+    enrollmentNumber: "",
+    city: "",
+    userType: "student",
+    password: "",
+    confirmPassword: "",
+  });
+
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(initialError);
+  const [success, setSuccess] = useState(false);
+
+  const handleInputChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
+  ) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+    if (error) setError(null);
+  };
+
+  // Validation functions
+  const validateStep1 = (): boolean => {
+    if (!formData.firstName.trim()) {
+      setError("First name is required");
+      return false;
+    }
+    if (!formData.lastName.trim()) {
+      setError("Last name is required");
+      return false;
+    }
+    if (!formData.email.trim()) {
+      setError("Email is required");
+      return false;
+    }
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(formData.email)) {
+      setError("Please enter a valid email address");
+      return false;
+    }
+    if (formData.email !== formData.confirmEmail) {
+      setError("Email addresses do not match");
+      return false;
+    }
+    return true;
+  };
+
+  const validateStep2 = (): boolean => {
+    if (!formData.mobileNumber.trim()) {
+      setError("Mobile number is required");
+      return false;
+    }
+    const mobileRegex = /^[6-9]\d{9}$/;
+    if (!mobileRegex.test(formData.mobileNumber)) {
+      setError("Please enter a valid 10-digit mobile number");
+      return false;
+    }
+    if (formData.userType === "student" && !formData.enrollmentNumber.trim()) {
+      setError("Enrollment number is required for students");
+      return false;
+    }
+    if (!formData.city.trim()) {
+      setError("City is required");
+      return false;
+    }
+    return true;
+  };
+
+  const validateStep3 = (): boolean => {
+    if (!formData.password) {
+      setError("Password is required");
+      return false;
+    }
+    if (formData.password.length < 8) {
+      setError("Password must be at least 8 characters long");
+      return false;
+    }
+    if (!/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/.test(formData.password)) {
+      setError("Password must contain uppercase, lowercase, and number");
+      return false;
+    }
+    if (formData.password !== formData.confirmPassword) {
+      setError("Passwords do not match");
+      return false;
+    }
+    return true;
+  };
+
+  const handleNext = () => {
+    setError(null);
+    if (currentStep === 1 && validateStep1()) {
+      setCurrentStep(2);
+    } else if (currentStep === 2 && validateStep2()) {
+      setCurrentStep(3);
+    }
+  };
+
+  const handleBack = () => {
+    setError(null);
+    setCurrentStep((prev) => prev - 1);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!validateStep3()) return;
+
+    setLoading(true);
+    setError(null);
+
+    try {
+      const response = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          firstName: formData.firstName,
+          lastName: formData.lastName,
+          email: formData.email,
+          mobileNumber: formData.mobileNumber,
+          enrollmentNumber:
+            formData.userType === "student" ? formData.enrollmentNumber : null,
+          city: formData.city,
+          userType: formData.userType,
+          password: formData.password,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Registration failed");
+      }
+
+      setSuccess(true);
+    } catch (err: unknown) {
+      console.error("Registration error:", err);
+      const errorMessage = err instanceof Error ? err.message : "An error occurred during registration";
+      setError(errorMessage || "An error occurred during registration");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Success screen after registration
+  if (success) {
+    return (
+      <div className="register-success-container">
+        <div className="register-success-content">
+          <div className="register-success-icon">
+            <CheckCircle2 className="w-16 h-16" />
+          </div>
+          <h1 className="register-success-title">Registration Successful!</h1>
+          <p className="register-success-message">
+            We&apos;ve sent a verification email to{" "}
+            <strong>{formData.email}</strong>
+          </p>
+          <p className="register-success-info">
+            Please check your inbox and click the verification link to
+            activate your account. The link will expire in 24 hours.
+          </p>
+          <div className="register-success-actions">
+            <Link href="/login" className="register-success-btn">
+              Go to Login
+            </Link>
+            <button
+              onClick={() => router.push("/")}
+              className="register-success-btn-outline"
+            >
+              Back to Home
+            </button>
+          </div>
+          <p className="register-success-footer">
+            Didn&apos;t receive the email?{" "}
+            <button className="register-resend-link">
+              Resend verification
+            </button>
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="register-form-section">
+      <div className="register-form-container">
+        <div className="register-form-header">
+          <h2 className="register-form-title">Create Account</h2>
+          <p className="register-form-subtitle">
+            Step {currentStep} of 3 - Fill in your details
+          </p>
+        </div>
+
+        {/* Error Message */}
+        {error && (
+          <div className="register-alert register-alert-error">
+            <AlertCircle className="w-5 h-5" />
+            <span>{error}</span>
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="register-form">
+          {/* Step 1: Personal Information */}
+          {currentStep === 1 && (
+            <div className="register-step-content">
+              <div className="register-row">
+                <div className="register-input-group">
+                  <label htmlFor="firstName" className="register-label">
+                    First Name *
+                  </label>
+                  <div className="register-input-wrapper">
+                    <User className="register-input-icon" />
+                    <input
+                      type="text"
+                      id="firstName"
+                      name="firstName"
+                      value={formData.firstName}
+                      onChange={handleInputChange}
+                      placeholder="Zils"
+                      className="register-input"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="register-input-group">
+                  <label htmlFor="lastName" className="register-label">
+                    Last Name *
+                  </label>
+                  <div className="register-input-wrapper">
+                    <User className="register-input-icon" />
+                    <input
+                      type="text"
+                      id="lastName"
+                      name="lastName"
+                      value={formData.lastName}
+                      onChange={handleInputChange}
+                      placeholder="Patel"
+                      className="register-input"
+                      required
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="register-input-group">
+                <label htmlFor="email" className="register-label">
+                  Email Address *
+                </label>
+                <div className="register-input-wrapper">
+                  <Mail className="register-input-icon" />
+                  <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleInputChange}
+                    placeholder="your.email@gnu.ac.in"
+                    className="register-input"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="register-input-group">
+                <label htmlFor="confirmEmail" className="register-label">
+                  Confirm Email *
+                </label>
+                <div className="register-input-wrapper">
+                  <Mail className="register-input-icon" />
+                  <input
+                    type="email"
+                    id="confirmEmail"
+                    name="confirmEmail"
+                    value={formData.confirmEmail}
+                    onChange={handleInputChange}
+                    placeholder="Confirm your email"
+                    className="register-input"
+                    required
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Step 2: Contact Details */}
+          {currentStep === 2 && (
+            <div className="register-step-content">
+              <div className="register-input-group">
+                <label htmlFor="mobileNumber" className="register-label">
+                  Mobile Number *
+                </label>
+                <div className="register-input-wrapper">
+                  <Phone className="register-input-icon" />
+                  <input
+                    type="tel"
+                    id="mobileNumber"
+                    name="mobileNumber"
+                    value={formData.mobileNumber}
+                    onChange={handleInputChange}
+                    placeholder="9876543210"
+                    className="register-input"
+                    maxLength={10}
+                    required
+                  />
+                </div>
+                <span className="register-input-hint">
+                  Enter 10-digit mobile number without country code
+                </span>
+              </div>
+
+              <div className="register-input-group">
+                <label htmlFor="userType" className="register-label">
+                  I am a *
+                </label>
+                <div className="register-input-wrapper">
+                  <User className="register-input-icon" />
+                  <select
+                    id="userType"
+                    name="userType"
+                    value={formData.userType}
+                    onChange={handleInputChange}
+                    className="register-input register-select"
+                    required
+                  >
+                    <option value="student">Student</option>
+                    <option value="faculty">Faculty</option>
+                  </select>
+                </div>
+              </div>
+
+              {formData.userType === "student" && (
+                <div className="register-input-group">
+                  <label
+                    htmlFor="enrollmentNumber"
+                    className="register-label"
+                  >
+                    Enrollment Number *
+                  </label>
+                  <div className="register-input-wrapper">
+                    <Hash className="register-input-icon" />
+                    <input
+                      type="text"
+                      id="enrollmentNumber"
+                      name="enrollmentNumber"
+                      value={formData.enrollmentNumber}
+                      onChange={handleInputChange}
+                      placeholder="23012011032"
+                      className="register-input"
+                      required={formData.userType === "student"}
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div className="register-input-group">
+                <label htmlFor="city" className="register-label">
+                  City *
+                </label>
+                <div className="register-input-wrapper">
+                  <MapPin className="register-input-icon" />
+                  <input
+                    type="text"
+                    id="city"
+                    name="city"
+                    value={formData.city}
+                    onChange={handleInputChange}
+                    placeholder="Your city"
+                    className="register-input"
+                    required
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Step 3: Password */}
+          {currentStep === 3 && (
+            <div className="register-step-content">
+              <div className="register-input-group">
+                <label htmlFor="password" className="register-label">
+                  Password *
+                </label>
+                <div className="register-input-wrapper">
+                  <Lock className="register-input-icon" />
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    id="password"
+                    name="password"
+                    value={formData.password}
+                    onChange={handleInputChange}
+                    placeholder="Create a strong password"
+                    className="register-input"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="register-password-toggle"
+                  >
+                    {showPassword ? (
+                      <EyeOff className="w-5 h-5" />
+                    ) : (
+                      <Eye className="w-5 h-5" />
+                    )}
+                  </button>
+                </div>
+                <span className="register-input-hint">
+                  Must be at least 8 characters with uppercase, lowercase,
+                  and number
+                </span>
+              </div>
+
+              <div className="register-input-group">
+                <label htmlFor="confirmPassword" className="register-label">
+                  Confirm Password *
+                </label>
+                <div className="register-input-wrapper">
+                  <Lock className="register-input-icon" />
+                  <input
+                    type={showConfirmPassword ? "text" : "password"}
+                    id="confirmPassword"
+                    name="confirmPassword"
+                    value={formData.confirmPassword}
+                    onChange={handleInputChange}
+                    placeholder="Re-enter your password"
+                    className="register-input"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setShowConfirmPassword(!showConfirmPassword)
+                    }
+                    className="register-password-toggle"
+                  >
+                    {showConfirmPassword ? (
+                      <EyeOff className="w-5 h-5" />
+                    ) : (
+                      <Eye className="w-5 h-5" />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              <div className="register-terms">
+                <label className="register-checkbox-label">
+                  <input
+                    type="checkbox"
+                    className="register-checkbox"
+                    required
+                  />
+                  <span>
+                    I agree to the{" "}
+                    <Link href="/terms" className="register-link">
+                      Terms of Service
+                    </Link>{" "}
+                    and{" "}
+                    <Link href="/privacy" className="register-link">
+                      Privacy Policy
+                    </Link>
+                  </span>
+                </label>
+              </div>
+            </div>
+          )}
+
+          {/* Navigation Buttons */}
+          <div className="register-form-actions">
+            {currentStep > 1 && (
+              <button
+                type="button"
+                onClick={handleBack}
+                className="register-btn-outline"
+                disabled={loading}
+              >
+                Back
+              </button>
+            )}
+
+            {currentStep < 3 ? (
+              <button
+                type="button"
+                onClick={handleNext}
+                className="register-btn-primary"
+              >
+                Next
+              </button>
+            ) : (
+              <button
+                type="submit"
+                className="register-btn-primary"
+                disabled={loading}
+              >
+                {loading ? (
+                  <>
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                    Creating Account...
+                  </>
+                ) : (
+                  "Create Account"
+                )}
+              </button>
+            )}
+          </div>
+        </form>
+
+        {/* Sign In Link */}
+        <div className="register-divider">
+          <span>Already have an account?</span>
+        </div>
+
+        <Link href="/login" className="register-signin-link">
+          Sign In
+        </Link>
+      </div>
+    </div>
+  );
+}
