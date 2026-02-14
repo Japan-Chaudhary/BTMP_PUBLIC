@@ -15,7 +15,11 @@ import {
   Search,
   User,
   LogOut,
+  Edit2,
+  Trash2,
+  Plus,
 } from "lucide-react";
+import Modal from "@/components/ui/Modal";
 
 type MenuName =
   | "Dashboard"
@@ -46,12 +50,51 @@ interface AdminDashboardProps {
   initialSearchQuery?: string;
 }
 
-export default function AdminDashboardTailwind({ 
+export default function AdminDashboardTailwind({
   initialActiveMenu = "Dashboard",
   initialSearchQuery = ""
 }: AdminDashboardProps) {
   const [activeMenu, setActiveMenu] = useState<MenuName>(initialActiveMenu);
   const [searchQuery, setSearchQuery] = useState(initialSearchQuery);
+
+  // Dynamic Data State
+  const [buses, setBuses] = useState([
+    { id: "BUS-001", capacity: 40, route: "Gandhinagar", driver: "John Doe", status: "Active" },
+    { id: "BUS-002", capacity: 35, route: "Ahmedabad", driver: "Jane Smith", status: "Active" },
+    { id: "BUS-003", capacity: 45, route: "Mehsana", driver: "Mike Ross", status: "Inactive" },
+    { id: "BUS-004", capacity: 40, route: "Gandhinagar", driver: "Sara Connor", status: "Active" },
+  ]);
+
+  const [routes, setRoutes] = useState([
+    { name: "Gandhinagar - Ahmedabad", distance: "25 km", stops: 8, buses: 3 },
+    { name: "Mehsana - Gandhinagar", distance: "35 km", stops: 12, buses: 4 },
+    { name: "Ahmedabad - Mehsana", distance: "45 km", stops: 15, buses: 5 },
+  ]);
+
+  const [schedules, setSchedules] = useState([
+    { route: "Gandhinagar - Ahmedabad", departure: "08:00 AM", arrival: "09:00 AM", bus: "BUS-001" },
+    { route: "Mehsana - Gandhinagar", departure: "09:15 AM", arrival: "10:30 AM", bus: "BUS-002" },
+    { route: "Ahmedabad - Mehsana", departure: "02:30 PM", arrival: "04:00 PM", bus: "BUS-003" },
+  ]);
+
+  const [passengers, setPassengers] = useState([
+    { name: "Rajesh Kumar", email: "rajesh@gnu.ac.in", phone: "+91 98765 43210", status: "Active" },
+    { name: "Priya Sharma", email: "priya@gnu.ac.in", phone: "+91 98765 43211", status: "Active" },
+    { name: "Amit Patel", email: "amit@gnu.ac.in", phone: "+91 98765 43212", status: "Inactive" },
+  ]);
+
+  // Modal State
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [modalTitle, setModalTitle] = useState("");
+  const [editingItem, setEditingItem] = useState<any>(null);
+  const [modalType, setModalType] = useState<"edit" | "add">("edit");
+
+  const openEditModal = (item: any, title: string) => {
+    setEditingItem(item);
+    setModalTitle(title);
+    setModalType("edit");
+    setIsModalOpen(true);
+  };
 
   const menuItems: MenuItem[] = [
     { name: "Dashboard", icon: Activity },
@@ -148,13 +191,12 @@ export default function AdminDashboardTailwind({
             >
               <div className="flex items-center gap-3">
                 <div
-                  className={`w-2 h-2 rounded-full ${
-                    activity.status === "success"
-                      ? "bg-green-500"
-                      : activity.status === "warning"
+                  className={`w-2 h-2 rounded-full ${activity.status === "success"
+                    ? "bg-green-500"
+                    : activity.status === "warning"
                       ? "bg-yellow-500"
                       : "bg-blue-500"
-                  }`}
+                    }`}
                 />
                 <span className="text-sm text-slate-300">{activity.action}</span>
               </div>
@@ -210,21 +252,38 @@ export default function AdminDashboardTailwind({
       case "Buses":
         return (
           <div className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-xl p-6">
-            <h3 className="text-xl font-bold text-white mb-4">Bus Management</h3>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-xl font-bold text-white">Bus Management</h3>
+              <button className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors">
+                <Plus className="w-4 h-4" />
+                Add Bus
+              </button>
+            </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {[1, 2, 3, 4, 5, 6].map((bus) => (
-                <div key={bus} className="bg-slate-700/30 rounded-xl p-4 hover:bg-slate-700/50 transition-colors">
+              {buses.map((bus) => (
+                <div key={bus.id} className="bg-slate-700/30 rounded-xl p-4 hover:bg-slate-700/50 transition-colors relative group">
+                  <div className="absolute top-4 right-4 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <button
+                      onClick={() => openEditModal(bus, `Edit Bus: ${bus.id}`)}
+                      className="p-1.5 bg-slate-600 rounded-lg text-white hover:bg-purple-600 transition-colors"
+                    >
+                      <Edit2 className="w-4 h-4" />
+                    </button>
+                  </div>
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-2">
                       <Bus className="w-5 h-5 text-purple-400" />
-                      <span className="font-medium text-white">BUS-{bus.toString().padStart(3, '0')}</span>
+                      <span className="font-medium text-white">{bus.id}</span>
                     </div>
-                    <span className="px-2 py-1 bg-green-500/20 text-green-400 text-xs rounded-full">Active</span>
+                    <span className={`px-2 py-1 text-xs rounded-full ${bus.status === "Active" ? "bg-green-500/20 text-green-400" : "bg-red-500/20 text-red-400"
+                      }`}>
+                      {bus.status}
+                    </span>
                   </div>
                   <div className="text-sm text-slate-400 space-y-1">
-                    <div>Capacity: 40 seats</div>
-                    <div>Route: Gandhinagar</div>
-                    <div>Driver: John Doe</div>
+                    <div>Capacity: {bus.capacity} seats</div>
+                    <div>Route: {bus.route}</div>
+                    <div>Driver: {bus.driver}</div>
                   </div>
                 </div>
               ))}
@@ -234,13 +293,15 @@ export default function AdminDashboardTailwind({
       case "Routes":
         return (
           <div className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-xl p-6">
-            <h3 className="text-xl font-bold text-white mb-4">Route Management</h3>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-xl font-bold text-white">Route Management</h3>
+              <button className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors">
+                <Plus className="w-4 h-4" />
+                Add Route
+              </button>
+            </div>
             <div className="space-y-4">
-              {[
-                { name: "Gandhinagar - Ahmedabad", distance: "25 km", stops: 8, buses: 3 },
-                { name: "Mehsana - Gandhinagar", distance: "35 km", stops: 12, buses: 4 },
-                { name: "Ahmedabad - Mehsana", distance: "45 km", stops: 15, buses: 5 },
-              ].map((route, index) => (
+              {routes.map((route, index) => (
                 <div key={index} className="bg-slate-700/30 rounded-xl p-4 hover:bg-slate-700/50 transition-colors">
                   <div className="flex items-center justify-between">
                     <div>
@@ -249,7 +310,10 @@ export default function AdminDashboardTailwind({
                         {route.distance} • {route.stops} stops • {route.buses} buses
                       </div>
                     </div>
-                    <button className="px-3 py-1 bg-purple-600 text-white text-sm rounded-lg hover:bg-purple-700 transition-colors">
+                    <button
+                      onClick={() => openEditModal(route, `Manage Route: ${route.name}`)}
+                      className="px-3 py-1 bg-purple-600 text-white text-sm rounded-lg hover:bg-purple-700 transition-colors"
+                    >
                       Manage
                     </button>
                   </div>
@@ -261,13 +325,15 @@ export default function AdminDashboardTailwind({
       case "Schedules":
         return (
           <div className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-xl p-6">
-            <h3 className="text-xl font-bold text-white mb-4">Schedule Management</h3>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-xl font-bold text-white">Schedule Management</h3>
+              <button className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors">
+                <Plus className="w-4 h-4" />
+                Add Schedule
+              </button>
+            </div>
             <div className="space-y-4">
-              {[
-                { route: "Gandhinagar - Ahmedabad", departure: "08:00 AM", arrival: "09:00 AM", bus: "BUS-001" },
-                { route: "Mehsana - Gandhinagar", departure: "09:15 AM", arrival: "10:30 AM", bus: "BUS-002" },
-                { route: "Ahmedabad - Mehsana", departure: "02:30 PM", arrival: "04:00 PM", bus: "BUS-003" },
-              ].map((schedule, index) => (
+              {schedules.map((schedule, index) => (
                 <div key={index} className="bg-slate-700/30 rounded-xl p-4 hover:bg-slate-700/50 transition-colors">
                   <div className="flex items-center justify-between">
                     <div>
@@ -276,7 +342,10 @@ export default function AdminDashboardTailwind({
                         {schedule.departure} → {schedule.arrival} • {schedule.bus}
                       </div>
                     </div>
-                    <button className="px-3 py-1 bg-purple-600 text-white text-sm rounded-lg hover:bg-purple-700 transition-colors">
+                    <button
+                      onClick={() => openEditModal(schedule, "Edit Schedule")}
+                      className="px-3 py-1 bg-purple-600 text-white text-sm rounded-lg hover:bg-purple-700 transition-colors"
+                    >
                       Edit
                     </button>
                   </div>
@@ -391,13 +460,12 @@ export default function AdminDashboardTailwind({
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <span
-                            className={`inline-flex items-center gap-1 px-2 py-1 text-xs font-medium border rounded-full ${
-                              booking.status === "confirmed"
-                                ? "bg-green-500/20 text-green-400 border-green-500/30"
-                                : booking.status === "pending"
+                            className={`inline-flex items-center gap-1 px-2 py-1 text-xs font-medium border rounded-full ${booking.status === "confirmed"
+                              ? "bg-green-500/20 text-green-400 border-green-500/30"
+                              : booking.status === "pending"
                                 ? "bg-yellow-500/20 text-yellow-400 border-yellow-500/30"
                                 : "bg-blue-500/20 text-blue-400 border-blue-500/30"
-                            }`}
+                              }`}
                           >
                             {booking.status}
                           </span>
@@ -413,13 +481,15 @@ export default function AdminDashboardTailwind({
       case "Passengers":
         return (
           <div className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-xl p-6">
-            <h3 className="text-xl font-bold text-white mb-4">Passenger Management</h3>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-xl font-bold text-white">Passenger Management</h3>
+              <button className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors">
+                <Plus className="w-4 h-4" />
+                Add Passenger
+              </button>
+            </div>
             <div className="space-y-4">
-              {[
-                { name: "Rajesh Kumar", email: "rajesh@gnu.ac.in", phone: "+91 98765 43210", status: "Active" },
-                { name: "Priya Sharma", email: "priya@gnu.ac.in", phone: "+91 98765 43211", status: "Active" },
-                { name: "Amit Patel", email: "amit@gnu.ac.in", phone: "+91 98765 43212", status: "Inactive" },
-              ].map((passenger, index) => (
+              {passengers.map((passenger, index) => (
                 <div key={index} className="bg-slate-700/30 rounded-xl p-4 hover:bg-slate-700/50 transition-colors">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
@@ -432,15 +502,22 @@ export default function AdminDashboardTailwind({
                         <div className="text-sm text-slate-400">{passenger.phone}</div>
                       </div>
                     </div>
-                    <span
-                      className={`px-2 py-1 text-xs rounded-full ${
-                        passenger.status === "Active"
+                    <div className="flex items-center gap-3">
+                      <span
+                        className={`px-2 py-1 text-xs rounded-full ${passenger.status === "Active"
                           ? "bg-green-500/20 text-green-400"
                           : "bg-red-500/20 text-red-400"
-                      }`}
-                    >
-                      {passenger.status}
-                    </span>
+                          }`}
+                      >
+                        {passenger.status}
+                      </span>
+                      <button
+                        onClick={() => openEditModal(passenger, `Edit Passenger: ${passenger.name}`)}
+                        className="p-1.5 bg-slate-600 rounded-lg text-white hover:bg-purple-600 transition-colors"
+                      >
+                        <Edit2 className="w-4 h-4" />
+                      </button>
+                    </div>
                   </div>
                 </div>
               ))}
@@ -461,9 +538,8 @@ export default function AdminDashboardTailwind({
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-sm text-slate-400">{payment.type}</span>
                     <span
-                      className={`text-xs px-2 py-1 rounded-full ${
-                        payment.trend === "up" ? "bg-green-500/20 text-green-400" : "bg-red-500/20 text-red-400"
-                      }`}
+                      className={`text-xs px-2 py-1 rounded-full ${payment.trend === "up" ? "bg-green-500/20 text-green-400" : "bg-red-500/20 text-red-400"
+                        }`}
                     >
                       {payment.change}
                     </span>
@@ -577,6 +653,67 @@ export default function AdminDashboardTailwind({
     }
   };
 
+  const handleSave = (e: React.FormEvent) => {
+    e.preventDefault();
+    const formData = new FormData(e.target as HTMLFormElement);
+    const updatedData = Object.fromEntries(formData.entries());
+
+    // Simple update logic based on active table/menu
+    if (activeMenu === "Buses") {
+      setBuses(buses.map(b => b.id === editingItem.id ? { ...b, ...updatedData } : b));
+    } else if (activeMenu === "Routes") {
+      setRoutes(routes.map(r => r.name === editingItem.name ? { ...r, ...updatedData } : r));
+    } else if (activeMenu === "Schedules") {
+      setSchedules(schedules.map(s => s.route === editingItem.route ? { ...s, ...updatedData } : s));
+    } else if (activeMenu === "Passengers") {
+      setPassengers(passengers.map(p => p.email === editingItem.email ? { ...p, ...updatedData } : p));
+    }
+
+    setIsModalOpen(false);
+  };
+
+  const renderEditModal = () => {
+    if (!editingItem) return null;
+
+    return (
+      <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title={modalTitle}>
+        <form onSubmit={handleSave} className="space-y-4">
+          {Object.keys(editingItem).map((key) => {
+            if (key === "id" && activeMenu === "Buses") return null; // Keep ID read-only if desired
+            return (
+              <div key={key}>
+                <label className="block text-sm font-medium text-slate-300 mb-1 capitalize">
+                  {key}
+                </label>
+                <input
+                  name={key}
+                  defaultValue={editingItem[key]}
+                  className="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  required
+                />
+              </div>
+            );
+          })}
+          <div className="flex gap-3 mt-6">
+            <button
+              type="button"
+              onClick={() => setIsModalOpen(false)}
+              className="flex-1 px-4 py-2 bg-slate-700 text-white rounded-xl hover:bg-slate-600 transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="flex-1 px-4 py-2 bg-linear-to-r from-purple-600 to-blue-600 text-white rounded-xl hover:shadow-lg hover:shadow-purple-500/20 transition-all"
+            >
+              Save Changes
+            </button>
+          </div>
+        </form>
+      </Modal>
+    );
+  };
+
   return (
     <div className="flex min-h-screen bg-slate-900">
       {/* Sidebar */}
@@ -601,11 +738,10 @@ export default function AdminDashboardTailwind({
               <button
                 key={item.name}
                 onClick={() => setActiveMenu(item.name)}
-                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${
-                  isActive
-                    ? "bg-linear-to-r from-purple-600 to-blue-600 text-white shadow-lg shadow-purple-500/20"
-                    : "text-slate-300 hover:bg-slate-700/50 hover:text-white"
-                }`}
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${isActive
+                  ? "bg-linear-to-r from-purple-600 to-blue-600 text-white shadow-lg shadow-purple-500/20"
+                  : "text-slate-300 hover:bg-slate-700/50 hover:text-white"
+                  }`}
               >
                 <Icon className="w-5 h-5" />
                 <span>{item.name}</span>
@@ -662,6 +798,7 @@ export default function AdminDashboardTailwind({
           {renderContent()}
         </div>
       </main>
+      {renderEditModal()}
     </div>
   );
 }
