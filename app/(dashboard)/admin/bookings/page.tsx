@@ -14,9 +14,10 @@ import {
   MapPin,
   Calendar,
   Phone,
+  Plus,
+  Edit,
+  Trash2,
 } from "lucide-react";
-import "../buses/[id]/buses.css";
-import "./bookings.css";
 
 interface BookingData {
   id: string;
@@ -86,9 +87,10 @@ export default function BookingsPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const [showDetailsModal, setShowDetailsModal] = useState(false);
-  const [selectedBooking, setSelectedBooking] = useState<BookingData | null>(
-    null,
-  );
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [selectedBooking, setSelectedBooking] = useState<BookingData | null>(null);
+  const [formData, setFormData] = useState<Partial<BookingData>>({});
 
   const filteredBookings = bookings.filter((booking) => {
     const matchesSearch =
@@ -140,277 +142,663 @@ export default function BookingsPage() {
   const getPaymentBadgeClass = (status: string) => {
     switch (status) {
       case "paid":
-        return "payment-paid";
+        return "bg-green-500/20 text-green-400 border-green-500/30";
       case "pending":
-        return "payment-pending";
+        return "bg-yellow-500/20 text-yellow-400 border-yellow-500/30";
       case "refunded":
-        return "payment-refunded";
+        return "bg-purple-500/20 text-purple-400 border-purple-500/30";
       default:
-        return "payment-pending";
+        return "bg-gray-500/20 text-gray-400 border-gray-500/30";
     }
   };
 
+  const getStatusBadgeClass = (status: string) => {
+    switch (status) {
+      case "confirmed":
+        return "bg-green-500/20 text-green-400 border-green-500/30";
+      case "pending":
+        return "bg-yellow-500/20 text-yellow-400 border-yellow-500/30";
+      case "cancelled":
+        return "bg-red-500/20 text-red-400 border-red-500/30";
+      case "completed":
+        return "bg-blue-500/20 text-blue-400 border-blue-500/30";
+      default:
+        return "bg-gray-500/20 text-gray-400 border-gray-500/30";
+    }
+  };
+
+  const handleAddBooking = () => {
+    if (!formData.passengerName || !formData.route) return;
+
+    const newBooking: BookingData = {
+      id: String(bookings.length + 1),
+      bookingNumber: `BK-${new Date().toISOString().slice(0, 10).replace(/-/g, "")}-${String(bookings.length + 1).padStart(3, '0')}`,
+      passengerName: formData.passengerName || "",
+      passengerPhone: formData.passengerPhone || "",
+      route: formData.route || "",
+      busNumber: formData.busNumber || "BUS-001",
+      date: formData.date || new Date().toISOString().slice(0, 10),
+      time: formData.time || "09:00 AM",
+      seats: formData.seats || 1,
+      amount: formData.amount || 50,
+      paymentStatus: (formData.paymentStatus as any) || "pending",
+      bookingStatus: (formData.bookingStatus as any) || "pending",
+      createdAt: new Date().toLocaleString(),
+    };
+
+    setBookings([...bookings, newBooking]);
+    setShowAddModal(false);
+    setFormData({});
+  };
+
+  const handleEditBooking = () => {
+    if (!selectedBooking) return;
+
+    setBookings(
+      bookings.map((booking) =>
+        booking.id === selectedBooking.id ? { ...booking, ...formData } : booking,
+      ),
+    );
+    setShowEditModal(false);
+    setSelectedBooking(null);
+    setFormData({});
+  };
+
+  const handleDeleteBooking = (id: string) => {
+    if (confirm("Are you sure you want to delete this booking?")) {
+      setBookings(bookings.filter((booking) => booking.id !== id));
+    }
+  };
+
+  const openEditModal = (booking: BookingData) => {
+    setSelectedBooking(booking);
+    setFormData(booking);
+    setShowEditModal(true);
+  };
+
+  const handleViewDetails = (booking: BookingData) => {
+    setSelectedBooking(booking);
+    setShowDetailsModal(true);
+  };
+
   return (
-    <div className="bookings-page px-8 py-8">
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">Booking Management</h1>
-          <p className="page-subtitle">
-            Track and manage all passenger bookings
-          </p>
+    <div className="space-y-6 max-w-full overflow-x-hidden">
+      {/* Page Header */}
+      <div className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-xl p-6">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold text-white">Booking Management</h1>
+            <p className="text-slate-400">Track and manage all passenger bookings</p>
+          </div>
+          <button
+            onClick={() => setShowAddModal(true)}
+            className="px-4 py-2 bg-linear-to-r from-purple-600 to-blue-600 text-white rounded-lg hover:shadow-lg hover:shadow-purple-500/20 transition-all duration-300 flex items-center gap-2"
+          >
+            <Plus className="w-4 h-4" />
+            Add Booking
+          </button>
         </div>
       </div>
 
-      <div className="stats-row">
+      {/* Stats Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {stats.map((stat, index) => (
           <div
             key={index}
-            className="stat-card-small"
-            style={{ animationDelay: `${index * 0.1}s` }}
+            className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-xl p-6 hover:shadow-lg hover:shadow-slate-900/20 transition-all duration-300"
           >
-            <div className="stat-label">{stat.label}</div>
-            <div className="stat-value-large" style={{ color: stat.color }}>
-              {stat.value}
+            <div className="flex items-center justify-between mb-4">
+              <div
+                className="w-12 h-12 rounded-xl flex items-center justify-center"
+                style={{ backgroundColor: `${stat.color}20` }}
+              >
+                <FileText className="w-6 h-6" style={{ color: stat.color }} />
+              </div>
+              <div className="text-xs text-slate-400 font-medium">
+                {stat.label.split(" ")[0]}
+              </div>
             </div>
+            <div className="text-2xl font-bold text-white mb-1">{stat.value}</div>
+            <div className="text-xs text-slate-400">{stat.label}</div>
           </div>
         ))}
       </div>
 
-      <div className="table-controls">
-        <div className="search-box">
-          <Search className="search-icon" />
-          <input
-            type="text"
-            placeholder="Search by booking number, passenger name, or phone..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="search-input-table"
-          />
-        </div>
-        <div className="filter-controls">
-          <Filter className="w-5 h-5" />
-          <select
-            value={filterStatus}
-            onChange={(e) => setFilterStatus(e.target.value)}
-            className="filter-select"
-          >
-            <option value="all">All Bookings</option>
-            <option value="confirmed">Confirmed</option>
-            <option value="pending">Pending</option>
-            <option value="cancelled">Cancelled</option>
-            <option value="completed">Completed</option>
-          </select>
+      {/* Filters and Search */}
+      <div className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-xl p-6">
+        <div className="flex flex-col lg:flex-row gap-4">
+          <div className="flex-1 relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <input
+              type="text"
+              placeholder="Search by booking number, passenger name, or phone..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-10 pr-4 py-2 bg-slate-700/50 border border-slate-600 rounded-xl text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+            />
+          </div>
+          <div className="flex items-center gap-3">
+            <Filter className="w-4 h-4 text-slate-400" />
+            <select
+              value={filterStatus}
+              onChange={(e) => setFilterStatus(e.target.value)}
+              className="px-4 py-2 bg-slate-700/50 border border-slate-600 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+            >
+              <option value="all">All Bookings</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="pending">Pending</option>
+              <option value="cancelled">Cancelled</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
         </div>
       </div>
 
-      <div className="data-table-container">
-        <table className="data-table">
-          <thead>
-            <tr>
-              <th>Booking No.</th>
-              <th>Passenger</th>
-              <th>Route</th>
-              <th>Date of Travel</th>
-              <th>Seats</th>
-              <th>Amount</th>
-              <th>Payment</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filteredBookings.map((booking, index) => (
-              <tr
-                key={booking.id}
-                style={{ animationDelay: `${index * 0.05}s` }}
-              >
-                <td>
-                  <div className="cell-with-icon">
-                    <div className="booking-icon-mini">
-                      <FileText className="w-4 h-4" />
-                    </div>
-                    <span className="font-semibold">
-                      {booking.bookingNumber}
-                    </span>
-                  </div>
-                </td>
-                <td>
-                  <div>
-                    <div className="font-medium">{booking.passengerName}</div>
-                    <div className="text-secondary">
-                      {booking.passengerPhone}
-                    </div>
-                  </div>
-                </td>
-                <td>
-                  <div className="cell-with-icon">
-                    <MapPin className="w-4 h-4 text-secondary" />
-                    {booking.route}
-                  </div>
-                </td>
-                <td>
-                  <div>
-                    <div className="font-medium">{booking.date}</div>
-                    <div className="text-secondary">{booking.time}</div>
-                  </div>
-                </td>
-                <td>{booking.seats}</td>
-                <td className="font-semibold">₹{booking.amount}</td>
-                <td>
-                  <span
-                    className={`payment-badge ${getPaymentBadgeClass(booking.paymentStatus)}`}
-                  >
-                    {booking.paymentStatus}
-                  </span>
-                </td>
-                <td>
-                  <span
-                    className={`status-badge status-${booking.bookingStatus}`}
-                  >
-                    {getStatusIcon(booking.bookingStatus)}
-                    {booking.bookingStatus}
-                  </span>
-                </td>
-                <td>
-                  <button
-                    className="action-btn action-btn-view"
-                    onClick={() => {
-                      setSelectedBooking(booking);
-                      setShowDetailsModal(true);
-                    }}
-                    title="View Details"
-                  >
-                    <Eye className="w-4 h-4" />
-                  </button>
-                </td>
+      {/* Bookings Table */}
+      <div className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-xl overflow-hidden">
+        <div className="overflow-x-auto max-w-full">
+          <table className="w-full min-w-200">
+            <thead>
+              <tr className="border-b border-slate-700">
+                <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wider whitespace-nowrap">
+                  Booking No.
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wider whitespace-nowrap">
+                  Passenger
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wider whitespace-nowrap">
+                  Route
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wider whitespace-nowrap">
+                  Date of Travel
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wider whitespace-nowrap">
+                  Seats
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wider whitespace-nowrap">
+                  Amount
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wider whitespace-nowrap">
+                  Payment
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wider whitespace-nowrap">
+                  Status
+                </th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wider whitespace-nowrap">
+                  Actions
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y divide-slate-700">
+              {filteredBookings.map((booking) => (
+                <tr key={booking.id} className="hover:bg-slate-700/30 transition-colors">
+                  <td className="px-4 py-3 whitespace-nowrap">
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 bg-purple-500/20 rounded-lg flex items-center justify-center">
+                        <span className="text-xs font-medium text-purple-400">
+                          {booking.bookingNumber.slice(-2)}
+                        </span>
+                      </div>
+                      <div>
+                        <p className="font-medium text-white text-sm">{booking.bookingNumber}</p>
+                        <p className="text-xs text-slate-400">{booking.date}</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="px-4 py-3 whitespace-nowrap">
+                    <div>
+                      <p className="font-medium text-white text-sm">{booking.passengerName}</p>
+                      <p className="text-xs text-slate-400">{booking.passengerPhone}</p>
+                    </div>
+                  </td>
+                  <td className="px-4 py-3 whitespace-nowrap text-white text-sm">
+                    {booking.route}
+                  </td>
+                  <td className="px-4 py-3 whitespace-nowrap">
+                    <div>
+                      <p className="text-white text-sm">{booking.date}</p>
+                      <p className="text-xs text-slate-400">{booking.time}</p>
+                    </div>
+                  </td>
+                  <td className="px-4 py-3 whitespace-nowrap text-white text-sm">
+                    {booking.seats}
+                  </td>
+                  <td className="px-4 py-3 whitespace-nowrap">
+                    <span className="font-medium text-white text-sm">₹{booking.amount}</span>
+                  </td>
+                  <td className="px-4 py-3 whitespace-nowrap">
+                    <span className={`inline-flex items-center gap-1 px-2 py-1 text-xs font-medium border rounded-full ${getPaymentBadgeClass(booking.paymentStatus)}`}>
+                      {booking.paymentStatus}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 whitespace-nowrap">
+                    <span className={`inline-flex items-center gap-1 px-2 py-1 text-xs font-medium border rounded-full ${getStatusBadgeClass(booking.bookingStatus)}`}>
+                      {getStatusIcon(booking.bookingStatus)}
+                      {booking.bookingStatus}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 whitespace-nowrap">
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => handleViewDetails(booking)}
+                        className="p-1.5 text-purple-400 hover:text-purple-300 hover:bg-purple-500/10 rounded-lg transition-colors"
+                        title="View Details"
+                      >
+                        <Eye className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => openEditModal(booking)}
+                        className="p-1.5 text-blue-400 hover:text-blue-300 hover:bg-blue-500/10 rounded-lg transition-colors"
+                        title="Edit"
+                      >
+                        <Edit className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => handleDeleteBooking(booking.id)}
+                        className="p-1.5 text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-lg transition-colors"
+                        title="Delete"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
+
+      {/* Add Booking Modal */}
+      {showAddModal && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-slate-800 border border-slate-700 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="p-6 border-b border-slate-700">
+              <div className="flex items-center justify-between">
+                <h2 className="text-xl font-bold text-white">Add New Booking</h2>
+                <button
+                  onClick={() => setShowAddModal(false)}
+                  className="p-2 text-slate-400 hover:text-white hover:bg-slate-700/50 rounded-lg transition-colors"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+            <div className="p-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-slate-300 mb-2">Passenger Name *</label>
+                  <input
+                    type="text"
+                    value={formData.passengerName || ""}
+                    onChange={(e) => setFormData({ ...formData, passengerName: e.target.value })}
+                    className="w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    placeholder="Enter passenger name"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-300 mb-2">Phone Number</label>
+                  <input
+                    type="tel"
+                    value={formData.passengerPhone || ""}
+                    onChange={(e) => setFormData({ ...formData, passengerPhone: e.target.value })}
+                    className="w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    placeholder="+91 98765 43210"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-300 mb-2">Route *</label>
+                  <input
+                    type="text"
+                    value={formData.route || ""}
+                    onChange={(e) => setFormData({ ...formData, route: e.target.value })}
+                    className="w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    placeholder="Enter route"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-300 mb-2">Bus Number</label>
+                  <input
+                    type="text"
+                    value={formData.busNumber || ""}
+                    onChange={(e) => setFormData({ ...formData, busNumber: e.target.value })}
+                    className="w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    placeholder="BUS-001"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-300 mb-2">Date of Travel</label>
+                  <input
+                    type="date"
+                    value={formData.date || ""}
+                    onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                    className="w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-300 mb-2">Time</label>
+                  <input
+                    type="text"
+                    value={formData.time || ""}
+                    onChange={(e) => setFormData({ ...formData, time: e.target.value })}
+                    className="w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    placeholder="09:00 AM"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-300 mb-2">Number of Seats</label>
+                  <input
+                    type="number"
+                    value={formData.seats || ""}
+                    onChange={(e) => setFormData({ ...formData, seats: parseInt(e.target.value) })}
+                    className="w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    min="1"
+                    placeholder="1"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-300 mb-2">Amount (₹)</label>
+                  <input
+                    type="number"
+                    value={formData.amount || ""}
+                    onChange={(e) => setFormData({ ...formData, amount: parseInt(e.target.value) })}
+                    className="w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    min="0"
+                    placeholder="50"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-300 mb-2">Payment Status</label>
+                  <select
+                    value={formData.paymentStatus || "pending"}
+                    onChange={(e) => setFormData({ ...formData, paymentStatus: e.target.value as any })}
+                    className="w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  >
+                    <option value="pending">Pending</option>
+                    <option value="paid">Paid</option>
+                    <option value="refunded">Refunded</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-300 mb-2">Booking Status</label>
+                  <select
+                    value={formData.bookingStatus || "pending"}
+                    onChange={(e) => setFormData({ ...formData, bookingStatus: e.target.value as any })}
+                    className="w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  >
+                    <option value="pending">Pending</option>
+                    <option value="confirmed">Confirmed</option>
+                    <option value="completed">Completed</option>
+                    <option value="cancelled">Cancelled</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div className="p-6 border-t border-slate-700 flex justify-end gap-4">
+              <button
+                onClick={() => setShowAddModal(false)}
+                className="px-4 py-2 bg-slate-600 text-white rounded-lg hover:bg-slate-700 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleAddBooking}
+                className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors flex items-center gap-2"
+              >
+                <Plus className="w-4 h-4" />
+                Add Booking
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Booking Modal */}
+      {showEditModal && selectedBooking && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-slate-800 border border-slate-700 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="p-6 border-b border-slate-700">
+              <div className="flex items-center justify-between">
+                <h2 className="text-xl font-bold text-white">Edit Booking - {selectedBooking.bookingNumber}</h2>
+                <button
+                  onClick={() => setShowEditModal(false)}
+                  className="p-2 text-slate-400 hover:text-white hover:bg-slate-700/50 rounded-lg transition-colors"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+            <div className="p-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-slate-300 mb-2">Passenger Name</label>
+                  <input
+                    type="text"
+                    value={formData.passengerName || ""}
+                    onChange={(e) => setFormData({ ...formData, passengerName: e.target.value })}
+                    className="w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-300 mb-2">Phone Number</label>
+                  <input
+                    type="tel"
+                    value={formData.passengerPhone || ""}
+                    onChange={(e) => setFormData({ ...formData, passengerPhone: e.target.value })}
+                    className="w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-300 mb-2">Route</label>
+                  <input
+                    type="text"
+                    value={formData.route || ""}
+                    onChange={(e) => setFormData({ ...formData, route: e.target.value })}
+                    className="w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-300 mb-2">Bus Number</label>
+                  <input
+                    type="text"
+                    value={formData.busNumber || ""}
+                    onChange={(e) => setFormData({ ...formData, busNumber: e.target.value })}
+                    className="w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-300 mb-2">Date of Travel</label>
+                  <input
+                    type="date"
+                    value={formData.date || ""}
+                    onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                    className="w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-300 mb-2">Time</label>
+                  <input
+                    type="text"
+                    value={formData.time || ""}
+                    onChange={(e) => setFormData({ ...formData, time: e.target.value })}
+                    className="w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-300 mb-2">Number of Seats</label>
+                  <input
+                    type="number"
+                    value={formData.seats || ""}
+                    onChange={(e) => setFormData({ ...formData, seats: parseInt(e.target.value) })}
+                    className="w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    min="1"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-300 mb-2">Amount (₹)</label>
+                  <input
+                    type="number"
+                    value={formData.amount || ""}
+                    onChange={(e) => setFormData({ ...formData, amount: parseInt(e.target.value) })}
+                    className="w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    min="0"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-300 mb-2">Payment Status</label>
+                  <select
+                    value={formData.paymentStatus || "pending"}
+                    onChange={(e) => setFormData({ ...formData, paymentStatus: e.target.value as any })}
+                    className="w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  >
+                    <option value="pending">Pending</option>
+                    <option value="paid">Paid</option>
+                    <option value="refunded">Refunded</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-300 mb-2">Booking Status</label>
+                  <select
+                    value={formData.bookingStatus || "pending"}
+                    onChange={(e) => setFormData({ ...formData, bookingStatus: e.target.value as any })}
+                    className="w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  >
+                    <option value="pending">Pending</option>
+                    <option value="confirmed">Confirmed</option>
+                    <option value="completed">Completed</option>
+                    <option value="cancelled">Cancelled</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div className="p-6 border-t border-slate-700 flex justify-end gap-4">
+              <button
+                onClick={() => setShowEditModal(false)}
+                className="px-4 py-2 bg-slate-600 text-white rounded-lg hover:bg-slate-700 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleEditBooking}
+                className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors flex items-center gap-2"
+              >
+                <CheckCircle2 className="w-4 h-4" />
+                Save Changes
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Details Modal */}
       {showDetailsModal && selectedBooking && (
-        <div
-          className="modal-overlay"
-          onClick={() => setShowDetailsModal(false)}
-        >
-          <div
-            className="modal-content booking-details-modal"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="modal-header">
-              <h2 className="modal-title">Booking Details</h2>
-              <button
-                className="modal-close"
-                onClick={() => setShowDetailsModal(false)}
-              >
-                <X className="w-5 h-5" />
-              </button>
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-slate-800 border border-slate-700 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="p-6 border-b border-slate-700">
+              <div className="flex items-center justify-between">
+                <h2 className="text-xl font-bold text-white">Booking Details</h2>
+                <button
+                  onClick={() => setShowDetailsModal(false)}
+                  className="p-2 text-slate-400 hover:text-white hover:bg-slate-700/50 rounded-lg transition-colors"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
             </div>
-            <div className="modal-body">
-              <div className="booking-header-info">
-                <div className="booking-number-large">
-                  {selectedBooking.bookingNumber}
-                </div>
+            <div className="p-6 space-y-6">
+              <div className="bg-slate-700/30 rounded-xl p-4">
+                <h3 className="text-lg font-semibold text-white mb-3">{selectedBooking.bookingNumber}</h3>
                 <span
-                  className={`status-badge status-${selectedBooking.bookingStatus}`}
+                  className={`inline-flex items-center gap-1 px-3 py-1 text-sm font-medium border rounded-full ${getStatusBadgeClass(
+                    selectedBooking.bookingStatus
+                  )}`}
                 >
                   {getStatusIcon(selectedBooking.bookingStatus)}
                   {selectedBooking.bookingStatus}
                 </span>
               </div>
 
-              <div className="details-section">
-                <h3 className="section-title-small">Passenger Information</h3>
-                <div className="info-grid">
-                  <div className="info-item">
-                    <User className="w-5 h-5" />
+              <div className="bg-slate-700/30 rounded-xl p-4">
+                <h4 className="text-sm font-medium text-slate-400 mb-3">Passenger Information</h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="flex items-center gap-3">
+                    <User className="w-5 h-5 text-purple-400" />
                     <div>
-                      <div className="info-label">Name</div>
-                      <div className="info-value">
-                        {selectedBooking.passengerName}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="info-item">
-                    <Phone className="w-5 h-5" />
-                    <div>
-                      <div className="info-label">Phone</div>
-                      <div className="info-value">
-                        {selectedBooking.passengerPhone}
-                      </div>
+                      <div className="text-sm font-medium text-white">{selectedBooking.passengerName}</div>
+                      <div className="text-xs text-slate-400">{selectedBooking.passengerPhone}</div>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div className="details-section">
-                <h3 className="section-title-small">Trip Information</h3>
-                <div className="info-grid">
-                  <div className="info-item">
-                    <MapPin className="w-5 h-5" />
-                    <div>
-                      <div className="info-label">Route</div>
-                      <div className="info-value">{selectedBooking.route}</div>
+              <div className="bg-slate-700/30 rounded-xl p-4">
+                <h4 className="text-sm font-medium text-slate-400 mb-3">Trip Information</h4>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <div className="text-xs text-slate-400">Route</div>
+                    <div className="text-sm font-medium text-white flex items-center gap-2">
+                      <MapPin className="w-3 h-3" />
+                      {selectedBooking.route}
                     </div>
                   </div>
-                  <div className="info-item">
-                    <FileText className="w-5 h-5" />
-                    <div>
-                      <div className="info-label">Bus</div>
-                      <div className="info-value">
-                        {selectedBooking.busNumber}
-                      </div>
+                  <div>
+                    <div className="text-xs text-slate-400">Bus</div>
+                    <div className="text-sm font-medium text-white">{selectedBooking.busNumber}</div>
+                  </div>
+                  <div>
+                    <div className="text-xs text-slate-400">Date</div>
+                    <div className="text-sm font-medium text-white flex items-center gap-2">
+                      <Calendar className="w-3 h-3" />
+                      {selectedBooking.date}
                     </div>
                   </div>
-                  <div className="info-item">
-                    <Calendar className="w-5 h-5" />
-                    <div>
-                      <div className="info-label">Date</div>
-                      <div className="info-value">{selectedBooking.date}</div>
+                  <div>
+                    <div className="text-xs text-slate-400">Time</div>
+                    <div className="text-sm font-medium text-white flex items-center gap-2">
+                      <Clock className="w-3 h-3" />
+                      {selectedBooking.time}
                     </div>
                   </div>
-                  <div className="info-item">
-                    <Clock className="w-5 h-5" />
-                    <div>
-                      <div className="info-label">Time</div>
-                      <div className="info-value">{selectedBooking.time}</div>
-                    </div>
+                  <div>
+                    <div className="text-xs text-slate-400">Seats</div>
+                    <div className="text-sm font-medium text-white">{selectedBooking.seats}</div>
+                  </div>
+                  <div>
+                    <div className="text-xs text-slate-400">Amount</div>
+                    <div className="text-sm font-medium text-white">₹{selectedBooking.amount}</div>
                   </div>
                 </div>
               </div>
 
-              <div className="details-section">
-                <h3 className="section-title-small">Payment Information</h3>
-                <div className="payment-info-grid">
-                  <div className="payment-detail">
-                    <span className="payment-detail-label">Seats</span>
-                    <span className="payment-detail-value">
-                      {selectedBooking.seats}
-                    </span>
-                  </div>
-                  <div className="payment-detail">
-                    <span className="payment-detail-label">Amount</span>
-                    <span className="payment-detail-value">
-                      ₹{selectedBooking.amount}
-                    </span>
-                  </div>
-                  <div className="payment-detail">
-                    <span className="payment-detail-label">Payment Status</span>
+              <div className="bg-slate-700/30 rounded-xl p-4">
+                <h4 className="text-sm font-medium text-slate-400 mb-3">Payment Information</h4>
+                <div className="flex gap-4">
+                  <div>
+                    <div className="text-xs text-slate-400 mb-1">Payment Status</div>
                     <span
-                      className={`payment-badge ${getPaymentBadgeClass(selectedBooking.paymentStatus)}`}
+                      className={`inline-flex items-center gap-1 px-3 py-1 text-xs font-medium border rounded-full ${getPaymentBadgeClass(
+                        selectedBooking.paymentStatus
+                      )}`}
                     >
                       {selectedBooking.paymentStatus}
                     </span>
                   </div>
+                  <div>
+                    <div className="text-xs text-slate-400 mb-1">Booking Status</div>
+                    <span
+                      className={`inline-flex items-center gap-1 px-3 py-1 text-xs font-medium border rounded-full ${getStatusBadgeClass(
+                        selectedBooking.bookingStatus
+                      )}`}
+                    >
+                      {getStatusIcon(selectedBooking.bookingStatus)}
+                      {selectedBooking.bookingStatus}
+                    </span>
+                  </div>
                 </div>
               </div>
 
-              <div className="booking-footer-info">
-                <span className="text-secondary">
-                  Booked on: {selectedBooking.createdAt}
-                </span>
+              <div className="text-sm text-slate-400">
+                Booked on: {selectedBooking.createdAt}
               </div>
             </div>
           </div>

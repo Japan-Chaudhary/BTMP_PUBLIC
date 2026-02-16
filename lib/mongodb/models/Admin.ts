@@ -4,7 +4,7 @@ export interface IAdmin extends mongoose.Document {
   userId: mongoose.Types.ObjectId;
   firstName: string;
   lastName: string;
-  mobileNumber?: string;
+  mobileNumber: string;
   department?: string;
   designation?: string;
   createdAt: Date;
@@ -29,7 +29,10 @@ const adminSchema = new Schema<IAdmin>(
       required: true,
       trim: true,
     },
-    mobileNumber: String,
+    mobileNumber: {
+      type: String,
+      required: true,
+    },
     department: String,
     designation: String,
   },

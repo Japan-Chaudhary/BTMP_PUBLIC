@@ -7,20 +7,25 @@ export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   
   // Get auth token from cookies - MUST match the cookie name in session.ts
-  const token = request.cookies.get('token')?.value; // Changed from 'auth_token' to 'token'
+  const token = request.cookies.get('token')?.value;
   const session = token ? verifyToken(token) : null;
 
   // Define route access
   const isAuthPage = pathname.startsWith('/login') || 
                      pathname.startsWith('/register') ||
                      pathname.startsWith('/forgot-password') ||
+                     pathname.startsWith('/forget-password') ||
                      pathname.startsWith('/reset-password');
   
   const isStudentRoute = pathname.startsWith('/student');
-  const isAdminRoute = pathname.startsWith('/admin');
-  const isStaffRoute = pathname.startsWith('/transport-staff');
+  const isAdminRoute = pathname.startsWith('/admin') && 
+                      !pathname.startsWith('/admin-login') && 
+                      !pathname.startsWith('/admin-register');
   
-  const isProtectedRoute = isStudentRoute || isAdminRoute ;
+  // Admin register should only be accessible by existing admins
+  const isAdminRegisterPage = pathname.startsWith('/admin-register');
+
+  const isProtectedRoute = isStudentRoute || isAdminRoute || isAdminRegisterPage;
 
   // ============================================
   // REDIRECT LOGIC
@@ -46,17 +51,21 @@ export function proxy(request: NextRequest) {
   // 3. Role-based access control
   if (session && isProtectedRoute) {
     // Student trying to access admin/staff routes
-    if (session.role === 'student' && (isAdminRoute || isStaffRoute)) {
+    if (session.role === 'student' && (isAdminRoute || isAdminRegisterPage)) {
       return NextResponse.redirect(new URL('/student', request.url));
     }
     
     // Admin trying to access student/staff routes
-    if (session.role === 'admin' && (isStudentRoute || isStaffRoute)) {
+    if (session.role === 'admin' && (isStudentRoute )) {
       return NextResponse.redirect(new URL('/admin', request.url));
     }
     
-    // Staff trying to access student/admin routes
-   
+    // Only admins can access admin-register page
+    if (isAdminRegisterPage && session.role !== 'admin') {
+      const redirectUrl = new URL('/admin-login', request.url);
+      redirectUrl.searchParams.set('error', 'access_denied');
+      return NextResponse.redirect(redirectUrl);
+    }
   }
 
   return NextResponse.next();

@@ -68,11 +68,10 @@ const busPassSchema = new Schema<IBusPass>(
 );
 
 // Auto-update status based on validity
-busPassSchema.pre('save', function(next) {
+busPassSchema.pre('save', async function(this: IBusPass) {
   if (this.validUntil < new Date()) {
     this.status = 'expired';
   }
-  next();
 });
 
 const BusPass: Model<IBusPass> =
