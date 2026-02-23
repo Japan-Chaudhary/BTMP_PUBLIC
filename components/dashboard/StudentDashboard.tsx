@@ -79,11 +79,17 @@ interface BusPass {
 interface StudentDashboardProps {
   initialTab?: string;
   initialSearchQuery?: string;
+  /** Server-fetched student profile (from SSR page.tsx) */
+  initialStudent?: Student | null;
+  /** Server-fetched bus pass (from SSR page.tsx) */
+  initialBusPass?: BusPass | null;
 }
 
-export default function StudentDashboard({ 
+export default function StudentDashboard({
   initialTab = "dashboard",
-  initialSearchQuery = ""
+  initialSearchQuery = "",
+  initialStudent = null,
+  initialBusPass = null,
 }: StudentDashboardProps) {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState(initialTab);
@@ -95,23 +101,25 @@ export default function StudentDashboard({
   const [buses, setBuses] = useState<Bus[]>([]);
   const [routes, setRoutes] = useState<Route[]>([]);
   const [schedules, setSchedules] = useState<Schedule[]>([]);
-  const [student, setStudent] = useState<Student | null>(null);
-  const [busPass, setBusPass] = useState<BusPass | null>(null);
+  // Student & busPass are pre-loaded from the server (SSR) — no client fetch needed
+  const [student, setStudent] = useState<Student | null>(initialStudent);
+  const [busPass, setBusPass] = useState<BusPass | null>(initialBusPass);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetchAllData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const fetchAllData = async () => {
     setLoading(true);
     try {
+      // Student profile & bus pass come from SSR (initialStudent / initialBusPass props).
+      // Only fetch real-time data client-side.
       await Promise.all([
         fetchBuses(),
         fetchRoutes(),
         fetchSchedules(),
-        fetchStudentData(),
-        fetchBusPass(),
       ]);
     } catch (error) {
       console.error("Error fetching data:", error);
@@ -747,7 +755,7 @@ export default function StudentDashboard({
                   </div>
                 </div>
               </div>
-              <button className="btn-outline">Track Live</button>
+
             </div>
           </div>
         ))
