@@ -31,14 +31,11 @@ import RoutesPage from "./routes/page";
 import BookingsPage from "./bookings/page";
 import PassengersPage from "./passengers/page";
 import SettingsPage from "./settings/page";
+import SchedulesPage from "./schedules/page";
+import PaymentsPage from "./payments/page";
+import ReportsPage from "./reports/page";
 
-// Placeholder for missing pages
-const PlaceholderPage = ({ title }: { title: string }) => (
-  <div className="placeholder-page" style={{ padding: '2rem', textAlign: 'center', color: '#94a3b8' }}>
-    <h2 style={{ fontSize: '1.5rem', marginBottom: '1rem', color: '#fff' }}>{title}</h2>
-    <p>This section is under development.</p>
-  </div>
-);
+
 
 export default function AdminDashboardPage() {
   const [activeMenu, setActiveMenu] = useState("Dashboard");
@@ -165,10 +162,16 @@ export default function AdminDashboardPage() {
         return <BookingsPage />;
       case "Passengers":
         return <PassengersPage />;
+      case "Schedules":
+        return <SchedulesPage />;
+      case "Payments":
+        return <PaymentsPage />;
+      case "Reports":
+        return <ReportsPage />;
       case "Settings":
         return <SettingsPage />;
       default:
-        return <PlaceholderPage title={activeMenu} />;
+        return null;
     }
   };
 

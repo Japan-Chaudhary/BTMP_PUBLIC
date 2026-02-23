@@ -1,5 +1,5 @@
 // app/api/schedules/route.ts
-// SERVER-SIDE: Fetches schedule data from MongoDB
+// SERVER-SIDE: Fetches and creates schedule data in MongoDB
 
 import { NextRequest, NextResponse } from 'next/server';
 import connectDB from '@/lib/mongodb/client';
@@ -38,6 +38,43 @@ export async function GET(request: NextRequest) {
         console.error('GET /api/schedules error:', error);
         return NextResponse.json(
             { success: false, message: 'Failed to fetch schedules' },
+            { status: 500 }
+        );
+    }
+}
+
+// ─── POST: Create schedule ────────────────────────────────────────────────────
+export async function POST(request: NextRequest) {
+    try {
+        await connectDB();
+
+        const body = await request.json();
+        const { routeId, routeName, busId, departureTime, arrivalTime, stopsDescription, status, dayOfWeek } = body;
+
+        if (!routeId || !routeName || !busId || !departureTime || !arrivalTime || !stopsDescription) {
+            return NextResponse.json(
+                { success: false, message: 'routeId, routeName, busId, departureTime, arrivalTime, and stopsDescription are required' },
+                { status: 400 }
+            );
+        }
+
+        const schedule = await Schedule.create({
+            routeId,
+            routeName,
+            busId,
+            departureTime: new Date(departureTime),
+            arrivalTime: new Date(arrivalTime),
+            stopsDescription,
+            status: status || 'on time',
+            dayOfWeek: dayOfWeek || [],
+            isActive: true,
+        });
+
+        return NextResponse.json({ success: true, data: schedule }, { status: 201 });
+    } catch (error) {
+        console.error('POST /api/schedules error:', error);
+        return NextResponse.json(
+            { success: false, message: 'Failed to create schedule' },
             { status: 500 }
         );
     }
