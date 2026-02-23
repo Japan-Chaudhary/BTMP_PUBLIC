@@ -48,7 +48,7 @@ type PassengerData = {
 const DUMMY_PASSENGERS: PassengerData[] = [
   {
     id: 'P001',
-    name: 'Zils',
+    name: 'Zils PATEL',
     enrollmentNo: '21BCS001',
     email: 'rajesh.kumar@university.edu',
     phone: '+91 98765 43210',
@@ -69,7 +69,7 @@ const DUMMY_PASSENGERS: PassengerData[] = [
   },
   {
     id: 'P002',
-    name: 'Marvin',
+    name: 'Marvin Patel',
     enrollmentNo: '21BEC023',
     email: 'priya.patel@university.edu',
     phone: '+91 98123 45678',
@@ -90,7 +90,7 @@ const DUMMY_PASSENGERS: PassengerData[] = [
   },
   {
     id: 'P003',
-    name: 'Raj',
+    name: 'Hetvi Dedania',
     enrollmentNo: '22BME045',
     email: 'amit.shah@university.edu',
     phone: '+91 99887 76543',
@@ -111,7 +111,7 @@ const DUMMY_PASSENGERS: PassengerData[] = [
   },
   {
     id: 'P004',
-    name: 'Hetvi Dedania',
+    name: 'Ravi',
     enrollmentNo: '21BCE067',
     email: 'sneha.joshi@university.edu',
     phone: '+91 97654 32109',
@@ -132,7 +132,7 @@ const DUMMY_PASSENGERS: PassengerData[] = [
   },
   {
     id: 'P005',
-    name: 'Zils Patel',
+    name: 'Japan Chaudhari',
     enrollmentNo: '20BIT089',
     email: 'vikram.singh@university.edu',
     phone: '+91 96543 21098',
@@ -174,7 +174,7 @@ const DUMMY_PASSENGERS: PassengerData[] = [
   },
   {
     id: 'P007',
-    name: 'Japan',
+    name: 'Priya Mehta',
     enrollmentNo: '21BEE134',
     email: 'karan.mehta@university.edu',
     phone: '+91 94321 09876',
@@ -195,7 +195,7 @@ const DUMMY_PASSENGERS: PassengerData[] = [
   },
   {
     id: 'P008',
-    name: 'Marvin Patel',
+    name: 'Divya Sharma',
     enrollmentNo: '22BCE156',
     email: 'divya.sharma@university.edu',
     phone: '+91 93210 98765',
