@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import {
   Users,
   Bus,
@@ -14,12 +15,9 @@ import {
   LogOut,
   ChevronRight,
   Plus,
-  ArrowUpRight,
   TrendingUp,
   Clock,
-  Shield,
   Menu,
-  X,
   CreditCard,
   FileText
 } from "lucide-react";
@@ -37,10 +35,73 @@ import ReportsPage from "./reports/page";
 
 
 
+interface Activity {
+  id: string;
+  type: string;
+  user: string;
+  info: string;
+  time: string;
+}
+
 export default function AdminDashboardPage() {
+  const router = useRouter();
   const [activeMenu, setActiveMenu] = useState("Dashboard");
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
+  const [liveStats, setLiveStats] = useState<{
+    totalRevenue: number;
+    totalBookings: number;
+    confirmedBookings: number;
+    activeBuses: number;
+    totalBuses: number;
+    totalPassengers: number;
+  } | null>(null);
+  const [recentActivities, setRecentActivities] = useState<Activity[]>([]);
+  const [adminName, setAdminName] = useState("Admin User");
+  const [adminRole, setAdminRole] = useState("System Administrator");
+
+  const fetchStats = useCallback(async () => {
+    try {
+      const res = await fetch("/api/admin/stats");
+      const json = await res.json();
+      if (json.success) setLiveStats(json.data);
+    } catch { /* silently fail */ }
+  }, []);
+
+  const fetchRecentActivity = useCallback(async () => {
+    try {
+      const res = await fetch("/api/admin/recent-activity");
+      const json = await res.json();
+      if (json.success) setRecentActivities(json.data);
+    } catch { /* silently fail */ }
+  }, []);
+
+  const fetchAdminInfo = useCallback(async () => {
+    try {
+      const res = await fetch("/api/auth/admin/profile");
+      const json = await res.json();
+      if (json.success && json.data) {
+        const d = json.data;
+        const name = `${d.firstName ?? ""} ${d.lastName ?? ""}`.trim();
+        if (name) setAdminName(name);
+        if (d.designation) setAdminRole(d.designation);
+      }
+    } catch { /* silently fail */ }
+  }, []);
+
+  const handleLogout = useCallback(async () => {
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } finally {
+      router.push("/admin-login");
+    }
+  }, [router]);
+
+  useEffect(() => {
+    fetchStats();
+    fetchRecentActivity();
+    fetchAdminInfo();
+  }, [fetchStats, fetchRecentActivity, fetchAdminInfo]);
 
   const navItems = [
     { name: "Dashboard", icon: <PieChart className="w-5 h-5" />, color: "#6366f1" },
@@ -55,25 +116,44 @@ export default function AdminDashboardPage() {
   ];
 
   const stats = [
-    { label: "Total Revenue", value: "₹45,231", trend: "+12.5%", icon: <DollarSign />, color: "blue" },
-    { label: "Total Bookings", value: "1,205", trend: "+8.2%", icon: <Calendar />, color: "pink" },
-    { label: "Active Buses", value: "48/52", trend: "Normal", icon: <Bus />, color: "green" },
-    { label: "Total Passengers", value: "12,450", trend: "+15.3%", icon: <Users />, color: "purple" },
+    {
+      label: "Total Revenue",
+      value: liveStats ? `₹${liveStats.totalRevenue.toLocaleString("en-IN")}` : "—",
+      trend: "+12.5%",
+      icon: <DollarSign />,
+      color: "blue",
+    },
+    {
+      label: "Total Bookings",
+      value: liveStats ? liveStats.totalBookings.toLocaleString() : "—",
+      trend: `${liveStats?.confirmedBookings ?? 0} confirmed`,
+      icon: <Calendar />,
+      color: "pink",
+    },
+    {
+      label: "Active Buses",
+      value: liveStats ? `${liveStats.activeBuses}/${liveStats.totalBuses}` : "—",
+      trend: "Live",
+      icon: <Bus />,
+      color: "green",
+    },
+    {
+      label: "Total Passengers",
+      value: liveStats ? liveStats.totalPassengers.toLocaleString() : "—",
+      trend: "Registered",
+      icon: <Users />,
+      color: "purple",
+    },
   ];
 
-  const recentActivities = [
-    { id: 1, type: 'booking', user: 'Rahul Sharma', info: 'Booked Deesa to Palanpur', time: '2 mins ago' },
-    { id: 2, type: 'bus', user: 'BUS-004', info: 'Maintenance Completed', time: '15 mins ago' },
-    { id: 3, type: 'payment', user: 'Priya Patel', info: 'Payment Verified (₹450)', time: '45 mins ago' },
-    { id: 4, type: 'route', user: 'System', info: 'New Route Added: Mehsana Express', time: '2 hours ago' },
-  ];
+  // recentActivities is fetched from /api/admin/recent-activity
 
   const renderDashboard = () => (
     <div className="dashboard-view">
       <div className="page-header">
         <div>
           <h1 className="page-title">Dashboard Overview</h1>
-          <p className="page-subtitle">Welcome back, Administrator. Here's what's happening today.</p>
+          <p className="page-subtitle">Welcome back, {adminName.split(" ")[0]}. Here's what's happening today.</p>
         </div>
         <div className="header-actions">
           <button className="btn-primary">
@@ -207,7 +287,7 @@ export default function AdminDashboardPage() {
 
         <div className="sidebar-footer">
           <div className="sidebar-divider" />
-          <button className="logout-btn">
+          <button className="logout-btn" onClick={handleLogout}>
             <LogOut className="w-5 h-5" />
             <span>Logout</span>
           </button>
@@ -236,15 +316,15 @@ export default function AdminDashboardPage() {
           <div className="header-actions-right">
             <button className="notification-btn">
               <Bell className="w-5 h-5" />
-              <span className="notification-badge">3</span>
+              <span className="notification-badge">{recentActivities.length || 0}</span>
             </button>
             <div className="user-menu">
               <div className="user-avatar">
                 <Users className="w-5 h-5" />
               </div>
               <div className="user-info">
-                <div className="user-name">Admin User</div>
-                <div className="user-role">System Administrator</div>
+                <div className="user-name">{adminName}</div>
+                <div className="user-role">{adminRole}</div>
               </div>
             </div>
           </div>

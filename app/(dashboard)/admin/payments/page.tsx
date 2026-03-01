@@ -60,6 +60,22 @@ export default function PaymentsPage() {
     const [showModal, setShowModal] = useState(false);
     const [submitting, setSubmitting] = useState(false);
 
+    const [students, setStudents] = useState<{ _id: string; firstName: string; lastName: string; enrollmentNumber: string }[]>([]);
+
+    const loadStudents = useCallback(async () => {
+        if (students.length > 0) return; // already loaded
+        try {
+            const res = await fetch("/api/passengers");
+            const json = await res.json();
+            if (json.success) setStudents(json.data);
+        } catch { /* silently fail */ }
+    }, [students.length]);
+
+    const openModal = () => {
+        setShowModal(true);
+        loadStudents();
+    };
+
     const [form, setForm] = useState({
         studentId: "",
         amount: "",
@@ -148,7 +164,7 @@ export default function PaymentsPage() {
                 <div className="header-actions">
                     <button
                         className="btn-primary"
-                        onClick={() => setShowModal(true)}
+                        onClick={openModal}
                         style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}
                     >
                         <Plus className="w-4 h-4" /> Record Payment
@@ -259,8 +275,25 @@ export default function PaymentsPage() {
                             <button onClick={() => setShowModal(false)} style={{ background: "none", border: "none", color: "#94a3b8", cursor: "pointer", fontSize: "1.5rem" }}>✕</button>
                         </div>
                         <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+                            {/* Student dropdown */}
+                            <div>
+                                <label style={{ display: "block", color: "#94a3b8", fontSize: "0.8rem", marginBottom: "0.4rem", fontWeight: 500 }}>Student *</label>
+                                <select
+                                    required
+                                    value={form.studentId}
+                                    onChange={(e) => setForm((f) => ({ ...f, studentId: e.target.value }))}
+                                    style={{ width: "100%", padding: "0.6rem 0.875rem", background: "#1e293b", border: "1px solid #334155", borderRadius: "0.6rem", color: form.studentId ? "#f1f5f9" : "#64748b", fontSize: "0.875rem" }}
+                                >
+                                    <option value="">Select a student…</option>
+                                    {students.map((s) => (
+                                        <option key={s._id} value={s._id}>
+                                            {s.firstName} {s.lastName} ({s.enrollmentNumber})
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+
                             {[
-                                { label: "Student ID (MongoDB ObjectId) *", key: "studentId", type: "text", placeholder: "e.g. 6789ab..." },
                                 { label: "Amount (₹) *", key: "amount", type: "number", placeholder: "e.g. 1200" },
                                 { label: "Description", key: "description", type: "text", placeholder: "e.g. Semester bus pass payment" },
                             ].map(({ label, key, type, placeholder }) => (

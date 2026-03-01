@@ -68,7 +68,7 @@ export async function PUT(request: NextRequest) {
         const body = await request.json();
 
         // Only allow updating safe fields
-        const allowedFields = ['firstName', 'lastName', 'mobileNumber', 'city', 'department', 'address'];
+        const allowedFields = ['firstName', 'lastName', 'mobileNumber', 'city', 'department', 'address', 'emailAlerts', 'darkMode'];
         const updateData: Record<string, string> = {};
         for (const field of allowedFields) {
             if (body[field] !== undefined) {

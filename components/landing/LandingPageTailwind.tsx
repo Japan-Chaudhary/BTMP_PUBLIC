@@ -30,6 +30,7 @@ export default function LandingPage({ initialSection }: LandingPageProps) {
     passengers: 0,
     uptime: 0,
   });
+  const [liveTargets, setLiveTargets] = useState({ fleets: 20, passengers: 800 });
   const [hasAnimated, setHasAnimated] = useState(false);
 
   const sectionRefs = useRef<{ [key: string]: HTMLElement | null }>({});
@@ -111,6 +112,23 @@ export default function LandingPage({ initialSection }: LandingPageProps) {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  // Fetch live stats from DB
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const res = await fetch("/api/admin/stats/public");
+        const json = await res.json();
+        if (json.success && json.data) {
+          setLiveTargets({
+            fleets: json.data.activeBuses || 20,
+            passengers: json.data.totalStudents || 800,
+          });
+        }
+      } catch { /* use defaults */ }
+    };
+    fetchStats();
+  }, []);
+
   // Auto-rotate features
   useEffect(() => {
     const interval = setInterval(() => {
@@ -156,14 +174,14 @@ export default function LandingPage({ initialSection }: LandingPageProps) {
 
     // Use setTimeout to avoid synchronous setState in effect
     const timeoutId = setTimeout(() => {
-      animateCounter(20, "fleets", 2000);
-      animateCounter(800, "passengers", 2000);
+      animateCounter(liveTargets.fleets, "fleets", 2000);
+      animateCounter(liveTargets.passengers, "passengers", 2000);
       animateCounter(99, "uptime", 2000);
       setHasAnimated(true);
     }, 0);
 
     return () => clearTimeout(timeoutId);
-  }, [visibleSections, hasAnimated]);
+  }, [visibleSections, hasAnimated, liveTargets]);
 
   const stats = [
     { number: counters.fleets, label: "Active Fleets", suffix: "+" },
@@ -179,11 +197,10 @@ export default function LandingPage({ initialSection }: LandingPageProps) {
   return (
     <div className="min-h-screen bg-linear-to-b from-slate-900 to-slate-800 text-slate-200 relative overflow-x-hidden">
       {/* Navigation */}
-      <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled 
-          ? "bg-slate-900/95 backdrop-blur-lg border-b border-purple-500/20 shadow-lg" 
+      <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled
+          ? "bg-slate-900/95 backdrop-blur-lg border-b border-purple-500/20 shadow-lg"
           : "bg-transparent"
-      }`}>
+        }`}>
         <div className="max-w-7xl mx-auto px-8 flex items-center justify-between h-20">
           <Link href="/" className="flex items-center gap-3 text-decoration-none transition-transform duration-200 hover:scale-105">
             <div className="w-10 h-10 bg-linear-to-br from-purple-600 to-blue-500 rounded-xl flex items-center justify-center text-white transition-all duration-300 hover:shadow-lg hover:shadow-purple-500/60 hover:rotate-3">
@@ -279,11 +296,10 @@ export default function LandingPage({ initialSection }: LandingPageProps) {
               {stats.map((stat, index) => (
                 <div
                   key={index}
-                  className={`bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-2xl p-6 text-center transition-all duration-700 ${
-                    visibleSections.has("hero") 
-                      ? "opacity-100 transform translate-y-0" 
+                  className={`bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-2xl p-6 text-center transition-all duration-700 ${visibleSections.has("hero")
+                      ? "opacity-100 transform translate-y-0"
                       : "opacity-0 transform translate-y-4"
-                  }`}
+                    }`}
                   style={{ animationDelay: `${index * 0.15}s` }}
                 >
                   <div className="text-4xl font-bold bg-linear-to-r from-purple-400 to-blue-400 bg-clip-text text-transparent">
@@ -331,11 +347,10 @@ export default function LandingPage({ initialSection }: LandingPageProps) {
             {keyBenefits.map((benefit, index) => (
               <div
                 key={index}
-                className={`bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-2xl p-8 text-center transition-all duration-700 ${
-                  visibleSections.has("benefits") 
-                    ? "opacity-100 transform translate-y-0" 
+                className={`bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-2xl p-8 text-center transition-all duration-700 ${visibleSections.has("benefits")
+                    ? "opacity-100 transform translate-y-0"
                     : "opacity-0 transform translate-y-4"
-                }`}
+                  }`}
                 style={{ animationDelay: `${index * 0.1}s` }}
               >
                 <div className="text-5xl font-bold bg-linear-to-r from-purple-400 to-blue-400 bg-clip-text text-transparent mb-4">
@@ -379,13 +394,11 @@ export default function LandingPage({ initialSection }: LandingPageProps) {
             {features.map((feature, index) => (
               <div
                 key={index}
-                className={`bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-2xl p-8 transition-all duration-700 cursor-pointer ${
-                  visibleSections.has("features") 
-                    ? "opacity-100 transform translate-y-0" 
+                className={`bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-2xl p-8 transition-all duration-700 cursor-pointer ${visibleSections.has("features")
+                    ? "opacity-100 transform translate-y-0"
                     : "opacity-0 transform translate-y-4"
-                } ${
-                  activeFeature === index ? "border-purple-500/50 shadow-lg shadow-purple-500/20 transform scale-105" : ""
-                }`}
+                  } ${activeFeature === index ? "border-purple-500/50 shadow-lg shadow-purple-500/20 transform scale-105" : ""
+                  }`}
                 style={{ animationDelay: `${index * 0.1}s` }}
                 onMouseEnter={() => setActiveFeature(index)}
               >
@@ -426,11 +439,10 @@ export default function LandingPage({ initialSection }: LandingPageProps) {
 
           {/* Featured Testimonial */}
           <div className="max-w-4xl mx-auto">
-            <div className={`bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-3xl p-12 text-center transition-all duration-700 ${
-              visibleSections.has("testimonials") 
-                ? "opacity-100 transform translate-y-0" 
+            <div className={`bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-3xl p-12 text-center transition-all duration-700 ${visibleSections.has("testimonials")
+                ? "opacity-100 transform translate-y-0"
                 : "opacity-0 transform translate-y-4"
-            }`}>
+              }`}>
               <div className="text-6xl text-purple-400 mb-8">&quot;</div>
               <div className="flex justify-center mb-8">
                 {[...Array(testimonials[currentTestimonial].rating)].map(
@@ -465,11 +477,10 @@ export default function LandingPage({ initialSection }: LandingPageProps) {
               {testimonials.map((_, index) => (
                 <button
                   key={index}
-                  className={`w-3 h-3 rounded-full transition-all duration-300 ${
-                    currentTestimonial === index 
-                      ? "bg-purple-500 w-8" 
+                  className={`w-3 h-3 rounded-full transition-all duration-300 ${currentTestimonial === index
+                      ? "bg-purple-500 w-8"
                       : "bg-slate-600 hover:bg-slate-500"
-                  }`}
+                    }`}
                   onClick={() => setCurrentTestimonial(index)}
                   aria-label={`View testimonial ${index + 1}`}
                 />
