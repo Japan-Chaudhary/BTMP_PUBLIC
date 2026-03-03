@@ -439,12 +439,12 @@ export default function LandingPage({ initialSection }: LandingPageProps) {
 
           {/* Featured Testimonial */}
           <div className="max-w-4xl mx-auto">
-            <div className={`bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-3xl p-12 text-center transition-all duration-700 ${visibleSections.has("testimonials")
+            <div className={`bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-3xl p-10 text-center transition-all duration-700 ${visibleSections.has("testimonials")
                 ? "opacity-100 transform translate-y-0"
                 : "opacity-0 transform translate-y-4"
               }`}>
-              <div className="text-6xl text-purple-400 mb-8">&quot;</div>
-              <div className="flex justify-center mb-8">
+              <div className="flex justify-center items-center mb-8 gap-2">
+                <span className="text-6xl text-purple-400">&quot;</span>
                 {[...Array(testimonials[currentTestimonial].rating)].map(
                   (_, i) => (
                     <Star
