@@ -12,6 +12,8 @@ export interface IStudent extends mongoose.Document {
   dateOfBirth?: Date;
   address?: string;
   profileImageUrl?: string;
+  emailAlerts?: boolean;
+  darkMode?: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -55,6 +57,8 @@ const studentSchema = new Schema<IStudent>(
     dateOfBirth: Date,
     address: String,
     profileImageUrl: String,
+    emailAlerts: { type: Boolean, default: true },
+    darkMode: { type: Boolean, default: true },
   },
   {
     timestamps: true,

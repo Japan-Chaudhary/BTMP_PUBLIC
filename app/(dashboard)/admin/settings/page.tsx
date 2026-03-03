@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   Settings as SettingsIcon,
   Bell,
@@ -32,6 +32,7 @@ type SettingsTab =
 
 interface GeneralSettings {
   organizationName: string;
+  currentSemester: string;
   adminEmail: string;
   adminPhone: string;
   address: string;
@@ -71,10 +72,13 @@ export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState<SettingsTab>("general");
   const [showPassword, setShowPassword] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [saveError, setSaveError] = useState(false);
+  const [savingNow, setSavingNow] = useState(false);
 
   // General Settings State
   const [generalSettings, setGeneralSettings] = useState<GeneralSettings>({
     organizationName: "Campus Transport Services",
+    currentSemester: "Spring 2026",
     adminEmail: "admin@transport.edu",
     adminPhone: "+91 98765 43210",
     address: "Main Campus, University Road, City - 380001",
@@ -115,6 +119,34 @@ export default function SettingsPage() {
       animationsEnabled: true,
     });
 
+  // ── Fetch settings from DB on mount ──────────────────────────────────────
+  const loadSettings = useCallback(async () => {
+    try {
+      const res = await fetch("/api/admin/settings");
+      const json = await res.json();
+      if (!json.success) return;
+      const d = json.data;
+      if (d) {
+        setGeneralSettings({
+          organizationName: d.organizationName ?? "Campus Transport Services",
+          currentSemester: d.currentSemester ?? "Spring 2026",
+          adminEmail: d.adminEmail ?? "admin@transport.edu",
+          adminPhone: d.adminPhone ?? "+91 98765 43210",
+          address: d.address ?? "",
+          timezone: d.timezone ?? "Asia/Kolkata",
+          language: d.language ?? "English",
+          dateFormat: d.dateFormat ?? "DD/MM/YYYY",
+          currency: d.currency ?? "INR",
+        });
+        if (d.notifications) setNotificationSettings(d.notifications);
+        if (d.security) setSecuritySettings(d.security);
+        if (d.appearance) setAppearanceSettings(d.appearance);
+      }
+    } catch { /* silently fail */ }
+  }, []);
+
+  useEffect(() => { loadSettings(); }, [loadSettings]);
+
   const tabs = [
     { id: "general", label: "General", icon: SettingsIcon },
     { id: "notifications", label: "Notifications", icon: Bell },
@@ -123,24 +155,103 @@ export default function SettingsPage() {
     { id: "data", label: "Data & Backup", icon: Database },
   ];
 
-  const handleSaveSettings = () => {
-    // Simulate save operation
-    setSaveSuccess(true);
-    setTimeout(() => setSaveSuccess(false), 3000);
+  const handleSaveSettings = async () => {
+    setSavingNow(true);
+    setSaveError(false);
+    try {
+      const res = await fetch("/api/admin/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...generalSettings,
+          notifications: notificationSettings,
+          security: securitySettings,
+          appearance: appearanceSettings,
+        }),
+      });
+      const json = await res.json();
+      if (json.success) {
+        setSaveSuccess(true);
+        setTimeout(() => setSaveSuccess(false), 3000);
+      } else {
+        setSaveError(true);
+        setTimeout(() => setSaveError(false), 4000);
+      }
+    } catch {
+      setSaveError(true);
+      setTimeout(() => setSaveError(false), 4000);
+    } finally {
+      setSavingNow(false);
+    }
   };
 
-  const handleExportData = () => {
-    alert("Exporting data... This would trigger a download in production.");
+  const handleExportData = async () => {
+    try {
+      const res = await fetch("/api/admin/export");
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `btmp_export_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch {
+      alert("Failed to export data.");
+    }
   };
 
   const handleImportData = () => {
     alert("Import data dialog would open here.");
   };
 
-  const handleResetSettings = () => {
-    if (confirm("Are you sure you want to reset all settings to default?")) {
-      // Reset logic here
-      alert("Settings have been reset to default values.");
+  const handleResetSettings = async () => {
+    if (!confirm("Are you sure you want to reset all settings to default?")) return;
+    try {
+      await fetch("/api/admin/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          organizationName: "Campus Transport Services",
+          currentSemester: "Spring 2026",
+          adminEmail: "admin@transport.edu",
+          adminPhone: "+91 98765 43210",
+          address: "Main Campus, University Road, City - 380001",
+          timezone: "Asia/Kolkata",
+          language: "English",
+          dateFormat: "DD/MM/YYYY",
+          currency: "INR",
+          notifications: {
+            emailNotifications: true,
+            smsNotifications: true,
+            pushNotifications: false,
+            bookingAlerts: true,
+            maintenanceAlerts: true,
+            paymentAlerts: true,
+            systemUpdates: false,
+          },
+          security: {
+            twoFactorAuth: false,
+            sessionTimeout: 30,
+            passwordExpiry: 90,
+            loginAttempts: 5,
+            ipWhitelist: false,
+          },
+          appearance: {
+            theme: "dark",
+            primaryColor: "#6366f1",
+            fontSize: "medium",
+            compactMode: false,
+            animationsEnabled: true,
+          },
+        }),
+      });
+      await loadSettings();
+      setSaveSuccess(true);
+      setTimeout(() => setSaveSuccess(false), 3000);
+    } catch {
+      alert("Failed to reset settings.");
     }
   };
 
@@ -166,6 +277,21 @@ export default function SettingsPage() {
                 setGeneralSettings({
                   ...generalSettings,
                   organizationName: e.target.value,
+                })
+              }
+            />
+          </div>
+          <div className="form-group">
+            <label className="form-label">Current Semester</label>
+            <input
+              type="text"
+              className="form-input"
+              placeholder="e.g. Spring 2026"
+              value={generalSettings.currentSemester}
+              onChange={(e) =>
+                setGeneralSettings({
+                  ...generalSettings,
+                  currentSemester: e.target.value,
                 })
               }
             />
@@ -959,8 +1085,9 @@ export default function SettingsPage() {
           </p>
         </div>
         <button
-          className={`btn-primary ${saveSuccess ? "btn-success" : ""}`}
+          className={`btn-primary ${saveSuccess ? "btn-success" : ""} ${saveError ? "btn-danger" : ""}`}
           onClick={handleSaveSettings}
+          disabled={savingNow}
         >
           {saveSuccess ? (
             <>

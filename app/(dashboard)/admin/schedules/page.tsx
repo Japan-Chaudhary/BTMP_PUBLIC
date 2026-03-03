@@ -11,6 +11,7 @@ import {
     RefreshCw,
     Edit2,
     Trash2,
+    X,
 } from "lucide-react";
 
 interface Schedule {
@@ -64,6 +65,7 @@ export default function SchedulesPage() {
     const [showModal, setShowModal] = useState(false);
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [editingSchedule, setEditingSchedule] = useState<Schedule | null>(null);
 
     const [form, setForm] = useState({
         routeId: "",
@@ -123,23 +125,27 @@ export default function SchedulesPage() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setSubmitting(true);
+        const BLANK_FORM = {
+            routeId: "", routeName: "", busId: "",
+            departureTime: "", arrivalTime: "",
+            stopsDescription: "", status: "on time", dayOfWeek: [] as string[],
+        };
         try {
-            const res = await fetch("/api/schedules", {
-                method: "POST",
+            const url = editingSchedule ? `/api/schedules/${editingSchedule._id}` : "/api/schedules";
+            const method = editingSchedule ? "PUT" : "POST";
+            const res = await fetch(url, {
+                method,
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(form),
             });
             const json = await res.json();
             if (json.success) {
                 setShowModal(false);
-                setForm({
-                    routeId: "", routeName: "", busId: "",
-                    departureTime: "", arrivalTime: "",
-                    stopsDescription: "", status: "on time", dayOfWeek: [],
-                });
+                setEditingSchedule(null);
+                setForm(BLANK_FORM);
                 fetchData();
             } else {
-                alert(json.message || "Failed to add schedule.");
+                alert(json.message || "Failed to save schedule.");
             }
         } catch {
             alert("An error occurred.");
@@ -147,6 +153,32 @@ export default function SchedulesPage() {
             setSubmitting(false);
         }
     };
+
+    const handleDeleteSchedule = async (id: string) => {
+        if (!confirm("Delete this schedule? This cannot be undone.")) return;
+        try {
+            const res = await fetch(`/api/schedules/${id}`, { method: "DELETE" });
+            const json = await res.json();
+            if (json.success) fetchData();
+            else alert(json.message || "Failed to delete schedule.");
+        } catch { alert("Network error."); }
+    };
+
+    const openEdit = (s: Schedule) => {
+        setEditingSchedule(s);
+        setForm({
+            routeId: "",
+            routeName: s.routeName,
+            busId: (typeof s.busId === "object" ? "" : s.busId) || "",
+            departureTime: s.departureTime,
+            arrivalTime: s.arrivalTime,
+            stopsDescription: s.stopsDescription,
+            status: s.status,
+            dayOfWeek: s.dayOfWeek ?? [],
+        });
+        setShowModal(true);
+    };
+
 
     const grouped = schedules.reduce<Record<string, Schedule[]>>((acc, s) => {
         const key = s.routeName;
@@ -176,7 +208,7 @@ export default function SchedulesPage() {
                     </button>
                     <button
                         className="btn-primary"
-                        onClick={() => setShowModal(true)}
+                        onClick={() => { setEditingSchedule(null); setForm({ routeId: "", routeName: "", busId: "", departureTime: "", arrivalTime: "", stopsDescription: "", status: "on time", dayOfWeek: [] }); setShowModal(true); }}
                         style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}
                     >
                         <Plus className="w-4 h-4" /> Add Schedule
@@ -263,9 +295,22 @@ export default function SchedulesPage() {
                                                     </span>
                                                 </td>
                                                 <td style={{ padding: "0.875rem 1rem" }}>
-                                                    <button style={{ padding: "0.35rem", borderRadius: "6px", background: "#1e293b", border: "none", cursor: "pointer", color: "#94a3b8" }}>
-                                                        <Edit2 className="w-3.5 h-3.5" />
-                                                    </button>
+                                                    <div style={{ display: "flex", gap: "0.4rem" }}>
+                                                        <button
+                                                            onClick={() => openEdit(s)}
+                                                            style={{ padding: "0.35rem", borderRadius: "6px", background: "#1e293b", border: "none", cursor: "pointer", color: "#60a5fa" }}
+                                                            title="Edit"
+                                                        >
+                                                            <Edit2 className="w-3.5 h-3.5" />
+                                                        </button>
+                                                        <button
+                                                            onClick={() => handleDeleteSchedule(s._id)}
+                                                            style={{ padding: "0.35rem", borderRadius: "6px", background: "#1e293b", border: "none", cursor: "pointer", color: "#f87171" }}
+                                                            title="Delete"
+                                                        >
+                                                            <Trash2 className="w-3.5 h-3.5" />
+                                                        </button>
+                                                    </div>
                                                 </td>
                                             </tr>
                                         );
@@ -277,13 +322,13 @@ export default function SchedulesPage() {
                 ))
             )}
 
-            {/* Add Schedule Modal */}
+            {/* Add / Edit Schedule Modal */}
             {showModal && (
                 <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.7)", zIndex: 50, display: "flex", alignItems: "center", justifyContent: "center", padding: "1rem" }}>
                     <div style={{ background: "#0f172a", border: "1px solid #1e293b", borderRadius: "1rem", padding: "2rem", width: "100%", maxWidth: "560px", maxHeight: "90vh", overflowY: "auto" }}>
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
-                            <h2 style={{ color: "#f1f5f9", fontSize: "1.1rem", fontWeight: 600 }}>Add New Schedule</h2>
-                            <button onClick={() => setShowModal(false)} style={{ background: "none", border: "none", color: "#94a3b8", cursor: "pointer", fontSize: "1.5rem" }}>✕</button>
+                            <h2 style={{ color: "#f1f5f9", fontSize: "1.1rem", fontWeight: 600 }}>{editingSchedule ? "Edit Schedule" : "Add New Schedule"}</h2>
+                            <button onClick={() => { setShowModal(false); setEditingSchedule(null); }} style={{ background: "none", border: "none", color: "#94a3b8", cursor: "pointer", fontSize: "1.5rem" }}>✕</button>
                         </div>
                         <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
                             {/* Route */}
@@ -400,7 +445,7 @@ export default function SchedulesPage() {
                                     disabled={submitting}
                                     style={{ flex: 1, padding: "0.7rem", background: "linear-gradient(135deg,#6366f1,#8b5cf6)", border: "none", borderRadius: "0.6rem", color: "#fff", cursor: submitting ? "not-allowed" : "pointer", fontWeight: 600, opacity: submitting ? 0.7 : 1 }}
                                 >
-                                    {submitting ? "Adding..." : "Add Schedule"}
+                                    {submitting ? "Saving..." : editingSchedule ? "Save Changes" : "Add Schedule"}
                                 </button>
                             </div>
                         </form>

@@ -63,6 +63,8 @@ interface Student {
   city: string;
   department?: string;
   address?: string;
+  emailAlerts?: boolean;
+  darkMode?: boolean;
 }
 
 interface BusPass {
@@ -94,8 +96,8 @@ export default function StudentDashboard({
   const router = useRouter();
   const [activeTab, setActiveTab] = useState(initialTab);
   const [searchQuery, setSearchQuery] = useState(initialSearchQuery);
-  const [emailAlerts, setEmailAlerts] = useState(true);
-  const [darkMode, setDarkMode] = useState(true);
+  const [emailAlerts, setEmailAlerts] = useState(initialStudent?.emailAlerts ?? true);
+  const [darkMode, setDarkMode] = useState(initialStudent?.darkMode ?? true);
   const [selectedFaq, setSelectedFaq] = useState<number | null>(null);
 
   const [buses, setBuses] = useState<Bus[]>([]);
@@ -105,11 +107,25 @@ export default function StudentDashboard({
   const [student, setStudent] = useState<Student | null>(initialStudent);
   const [busPass, setBusPass] = useState<BusPass | null>(initialBusPass);
   const [loading, setLoading] = useState(true);
+  const [currentSemester, setCurrentSemester] = useState("Spring 2026");
+  const [settingsSaving, setSettingsSaving] = useState(false);
+  const [settingsSaved, setSettingsSaved] = useState(false);
 
   useEffect(() => {
     fetchAllData();
+    fetchSemester();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const fetchSemester = async () => {
+    try {
+      const res = await fetch("/api/admin/settings");
+      const json = await res.json();
+      if (json.success && json.data?.currentSemester) {
+        setCurrentSemester(json.data.currentSemester);
+      }
+    } catch { /* silently ignore */ }
+  };
 
   const fetchAllData = async () => {
     setLoading(true);
@@ -204,6 +220,25 @@ export default function StudentDashboard({
       }
     } catch (error) {
       console.error("Logout error:", error);
+    }
+  };
+
+  const handleSaveStudentSettings = async () => {
+    setSettingsSaving(true);
+    setSettingsSaved(false);
+    try {
+      const res = await fetch("/api/student/profile", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ emailAlerts, darkMode }),
+      });
+      const json = await res.json();
+      if (json.success) {
+        setSettingsSaved(true);
+        setTimeout(() => setSettingsSaved(false), 3000);
+      }
+    } catch { /* silently ignore */ } finally {
+      setSettingsSaving(false);
     }
   };
 
@@ -380,7 +415,7 @@ export default function StudentDashboard({
     <div className="dashboard-content">
       <div className="hero-section">
         <div className="hero-content">
-          <div className="hero-badge">Current Semester: Spring 2026</div>
+          <div className="hero-badge">Current Semester: {currentSemester}</div>
           <h1 className="hero-title">
             Ready for your next trip, {student?.firstName || "Student"}?
           </h1>
@@ -619,7 +654,7 @@ export default function StudentDashboard({
                   marginTop: "0.25rem",
                 }}
               >
-                Spring 2026
+                {currentSemester}
               </div>
             </div>
             <div className="pass-status">
@@ -833,6 +868,21 @@ export default function StudentDashboard({
             </div>
             <ChevronRight className="w-5 h-5" style={{ color: "#94a3b8" }} />
           </div>
+        </div>
+
+        {/* Save button */}
+        <div style={{ marginTop: "1.5rem", display: "flex", gap: "0.75rem", alignItems: "center" }}>
+          <button
+            className="btn-primary"
+            onClick={handleSaveStudentSettings}
+            disabled={settingsSaving}
+            style={{ opacity: settingsSaving ? 0.7 : 1 }}
+          >
+            {settingsSaving ? "Saving…" : settingsSaved ? "✓ Saved!" : "Save Preferences"}
+          </button>
+          {settingsSaved && (
+            <span style={{ color: "#10b981", fontSize: "0.85rem" }}>Preferences saved successfully.</span>
+          )}
         </div>
       </div>
     </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import {
   Bus,
@@ -16,109 +16,24 @@ import {
   Ruler,
 } from "lucide-react";
 
-type StopEntry = {
-  name: string;
-  time: string;
-};
-
 type RouteData = {
-  id: string;
+  _id: string;
   routeName: string;
   routeNumber: string;
-  startPoint: string;
-  endPoint: string;
-  distance: number;
-  duration: number;
-  stops: number;
-  status: "active" | "inactive";
+  description: string;
+  color: string;
+  stops: string[];
+  startTime: string;
+  endTime: string;
+  frequency: number;
+  isActive: boolean;
   assignedBuses: number;
-  firstBus: string;
-  lastBus: string;
-  stops_list: StopEntry[];
 };
-
-const ALL_ROUTES: RouteData[] = [
-  {
-    id: "1",
-    routeName: "Deesa",
-    routeNumber: "R-101",
-    startPoint: "Raj Mandir",
-    endPoint: "Ganpat University",
-    distance: 85.5,
-    duration: 180,
-    stops: 7,
-    status: "active",
-    assignedBuses: 2,
-    firstBus: "05:40 AM",
-    lastBus: "08:25 AM",
-    stops_list: [
-      { name: "Chadotar", time: "06:15 AM" },
-      { name: "Aroma circle (Palanpur)", time: "06:40 AM" },
-      { name: "Green Park", time: "06:55 AM" },
-      { name: "kanodar", time: "07:15 AM" },
-      { name: "chappi", time: "07:35 AM" },
-      { name: "siddpur", time: "07:55 AM" },
-      { name: "unjha", time: "08:20 AM" },
-    ],
-  },
-  {
-    id: "2",
-    routeName: "Palanpur",
-    routeNumber: "R-102",
-    startPoint: "meera gate",
-    endPoint: "Ganpat University",
-    distance: 72,
-    duration: 120,
-    stops: 6,
-    status: "active",
-    assignedBuses: 2,
-    firstBus: "06:00 AM",
-    lastBus: "08:27 AM",
-    stops_list: [
-      { name: "Gathamann Darvaja", time: "06:40 AM" },
-      { name: "Aroma circle (Palanpur)", time: "06:55 AM" },
-      { name: "Green Park", time: "07:10 AM" },
-      { name: "kanodar", time: "07:30 AM" },
-      { name: "siddpur", time: "07:50 AM" },
-      { name: "unjha", time: "08:10 AM" },
-    ],
-  },
-  {
-    id: "3",
-    routeName: "Meshana",
-    routeNumber: "R-103",
-    startPoint: "Modhera Road",
-    endPoint: "Ganpat University",
-    distance: 15,
-    duration: 40,
-    stops: 6,
-    status: "inactive",
-    assignedBuses: 2,
-    firstBus: "07:50 AM",
-    lastBus: "08:25 AM",
-    stops_list: [
-      { name: "Modhera", time: "07:50 AM" },
-      { name: "Wide Angle", time: "08:00 AM" },
-      { name: "RTO", time: "08:05 AM" },
-      { name: "Palavasna Circle", time: "08:08 AM" },
-      { name: "Rampura chokdi", time: "08:15 AM" },
-      { name: "Kherva", time: "08:20 AM" },
-    ],
-  },
-];
-
-function formatDuration(minutes: number) {
-  const h = Math.floor(minutes / 60);
-  const m = minutes % 60;
-  if (h === 0) return `${m}m`;
-  if (m === 0) return `${h}h`;
-  return `${h}h ${m}m`;
-}
 
 const QUICK_CHIPS = [
   "Kanodar",
   "Siddpur",
-  "Aroma Circle (Palanpur)",
+  "Palanpur",
   "Kherva",
   "Unjha",
 ];
@@ -130,28 +45,49 @@ export default function BusFinderPage() {
   const [results, setResults] = useState<RouteData[]>([]);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [userStop, setUserStop] = useState("");
+  const [allRoutes, setAllRoutes] = useState<RouteData[]>([]);
+  const [routesLoading, setRoutesLoading] = useState(true);
+
+  // Fetch all routes from DB on mount
+  useEffect(() => {
+    const fetchRoutes = async () => {
+      try {
+        const res = await fetch("/api/routes/public");
+        const json = await res.json();
+        if (json.success) {
+          setAllRoutes(json.data);
+        }
+      } catch (err) {
+        console.error("Failed to load routes:", err);
+      } finally {
+        setRoutesLoading(false);
+      }
+    };
+    fetchRoutes();
+  }, []);
 
   const handleSearch = async () => {
     if (!searchInput.trim()) return;
     setLoading(true);
     setSearched(false);
 
-    await new Promise((r) => setTimeout(r, 900));
+    // Small delay for UX feedback
+    await new Promise((r) => setTimeout(r, 400));
 
     const query = searchInput.trim().toLowerCase();
-    const filtered = ALL_ROUTES.filter(
+    const filtered = allRoutes.filter(
       (r) =>
-        r.startPoint.toLowerCase().includes(query) ||
-        r.stops_list.some((s) => s.name.toLowerCase().includes(query)) ||
         r.routeName.toLowerCase().includes(query) ||
-        r.routeNumber.toLowerCase().includes(query),
+        r.routeNumber.toLowerCase().includes(query) ||
+        r.description.toLowerCase().includes(query) ||
+        r.stops.some((s) => s.toLowerCase().includes(query)),
     );
 
     setUserStop(searchInput.trim());
     setResults(filtered);
     setLoading(false);
     setSearched(true);
-    setExpandedId(filtered[0]?.id ?? null);
+    setExpandedId(filtered[0]?._id ?? null);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -217,12 +153,13 @@ export default function BusFinderPage() {
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Enter your boarding stop (e.g. kanodar, siddpur…)"
+              placeholder={routesLoading ? "Loading routes…" : "Enter your boarding stop (e.g. kanodar, siddpur…)"}
+              disabled={routesLoading}
               className="flex-1 bg-transparent text-white placeholder-slate-500 text-base outline-none py-2 min-w-0"
             />
             <button
               onClick={handleSearch}
-              disabled={loading || !searchInput.trim()}
+              disabled={loading || !searchInput.trim() || routesLoading}
               className="flex-shrink-0 flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-blue-500 text-white font-semibold text-sm shadow-lg shadow-purple-900/40 hover:shadow-purple-500/50 hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 transition-all"
             >
               {loading ? (
@@ -326,32 +263,21 @@ export default function BusFinderPage() {
           {!loading && results.length > 0 && (
             <div className="space-y-4">
               {results.map((route) => {
-                const isExpanded = expandedId === route.id;
-                const startEntry = {
-                  name: route.startPoint,
-                  time: route.firstBus,
-                };
-                const endEntry = { name: route.endPoint, time: route.lastBus };
-                const allStops: StopEntry[] = [
-                  startEntry,
-                  ...route.stops_list,
-                  endEntry,
-                ];
+                const isExpanded = expandedId === route._id;
 
                 return (
                   <div
-                    key={route.id}
-                    className={`rounded-2xl border transition-all duration-300 overflow-hidden ${
-                      isExpanded
+                    key={route._id}
+                    className={`rounded-2xl border transition-all duration-300 overflow-hidden ${isExpanded
                         ? "border-purple-600/50 bg-purple-950/20 shadow-xl shadow-purple-950/30"
                         : "border-purple-900/30 bg-white/[0.02] hover:border-purple-700/40 hover:bg-white/[0.03]"
-                    }`}
+                      }`}
                   >
                     {/* Card Header */}
                     <button
                       className="w-full text-left px-5 sm:px-6 py-5 flex items-center justify-between gap-4"
                       onClick={() =>
-                        setExpandedId(isExpanded ? null : route.id)
+                        setExpandedId(isExpanded ? null : route._id)
                       }
                     >
                       <div className="flex items-center gap-4 min-w-0">
@@ -365,13 +291,12 @@ export default function BusFinderPage() {
                               {route.routeName}
                             </p>
                             <span
-                              className={`text-xs px-2 py-0.5 rounded-full font-semibold ${
-                                route.status === "active"
+                              className={`text-xs px-2 py-0.5 rounded-full font-semibold ${route.isActive
                                   ? "bg-green-950/60 border border-green-700/40 text-green-400"
                                   : "bg-slate-800 border border-slate-600 text-slate-400"
-                              }`}
+                                }`}
                             >
-                              {route.status === "active"
+                              {route.isActive
                                 ? "● Active"
                                 : "○ Inactive"}
                             </span>
@@ -379,10 +304,10 @@ export default function BusFinderPage() {
                           <p className="text-slate-400 text-xs mt-1 flex items-center gap-1 flex-wrap">
                             <Route className="w-3 h-3 flex-shrink-0" />
                             <span className="capitalize">
-                              {route.startPoint}
+                              {route.stops[0] || "—"}
                             </span>
                             <ChevronRight className="w-3 h-3" />
-                            <span>{route.endPoint}</span>
+                            <span>{route.stops[route.stops.length - 1] || "—"}</span>
                           </p>
                         </div>
                       </div>
@@ -390,23 +315,18 @@ export default function BusFinderPage() {
                       {/* Meta — desktop only */}
                       <div className="hidden md:flex items-center gap-4 flex-shrink-0">
                         <span className="text-xs text-slate-400 flex items-center gap-1">
-                          <Ruler className="w-3.5 h-3.5" />
-                          {route.distance} km
-                        </span>
-                        <span className="text-xs text-slate-400 flex items-center gap-1">
                           <Clock className="w-3.5 h-3.5" />
-                          {formatDuration(route.duration)}
+                          Every {route.frequency} min
                         </span>
                         <span className="text-xs text-slate-400 flex items-center gap-1">
                           <Bus className="w-3.5 h-3.5" />
-                          {route.assignedBuses} buses
+                          {route.assignedBuses} bus{route.assignedBuses !== 1 ? "es" : ""}
                         </span>
                       </div>
 
                       <ChevronRight
-                        className={`w-5 h-5 text-slate-500 flex-shrink-0 transition-transform duration-300 ${
-                          isExpanded ? "rotate-90" : ""
-                        }`}
+                        className={`w-5 h-5 text-slate-500 flex-shrink-0 transition-transform duration-300 ${isExpanded ? "rotate-90" : ""
+                          }`}
                       />
                     </button>
 
@@ -416,22 +336,19 @@ export default function BusFinderPage() {
                         {/* Info pills */}
                         <div className="flex flex-wrap gap-2 mb-6">
                           <span className="text-xs px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300">
-                            🕐 First bus: {route.firstBus}
+                            🕐 First: {route.startTime}
                           </span>
                           <span className="text-xs px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300">
-                            🕙 Last bus: {route.lastBus}
+                            🕙 Last: {route.endTime}
                           </span>
                           <span className="text-xs px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300">
-                            📏 {route.distance} km
+                            ⏱ Every {route.frequency} min
                           </span>
                           <span className="text-xs px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300">
-                            ⏱ {formatDuration(route.duration)}
+                            🚌 {route.assignedBuses} bus{route.assignedBuses !== 1 ? "es" : ""} assigned
                           </span>
                           <span className="text-xs px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300">
-                            🚌 {route.assignedBuses} buses assigned
-                          </span>
-                          <span className="text-xs px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300">
-                            🛑 {allStops.length} stops
+                            🛑 {route.stops.length} stops
                           </span>
                         </div>
 
@@ -441,17 +358,17 @@ export default function BusFinderPage() {
 
                         {/* Timeline */}
                         <ol>
-                          {allStops.map((stop, idx) => {
+                          {route.stops.map((stop, idx) => {
                             const isFirst = idx === 0;
-                            const isLast = idx === allStops.length - 1;
-                            const isLastItem = idx === allStops.length - 1;
+                            const isLast = idx === route.stops.length - 1;
+                            const isLastItem = idx === route.stops.length - 1;
                             const isUserStop =
-                              stop.name
+                              stop
                                 .toLowerCase()
                                 .includes(userStop.toLowerCase()) ||
                               userStop
                                 .toLowerCase()
-                                .includes(stop.name.toLowerCase());
+                                .includes(stop.toLowerCase());
 
                             return (
                               <li
@@ -479,28 +396,26 @@ export default function BusFinderPage() {
                                   )}
                                 </div>
 
-                                {/* Stop name + time */}
+                                {/* Stop name */}
                                 <div
                                   className={`flex-1 pb-5 ${isUserStop ? "-mx-1" : ""}`}
                                 >
                                   <div
-                                    className={`flex items-start justify-between gap-3 ${
-                                      isUserStop
+                                    className={`flex items-start justify-between gap-3 ${isUserStop
                                         ? "bg-purple-950/40 border border-purple-700/40 rounded-xl px-4 py-3"
                                         : ""
-                                    }`}
+                                      }`}
                                   >
                                     <div>
                                       <p
-                                        className={`font-semibold leading-tight capitalize ${
-                                          isUserStop
+                                        className={`font-semibold leading-tight capitalize ${isUserStop
                                             ? "text-purple-200 text-base"
                                             : isFirst || isLast
                                               ? "text-blue-300 text-sm"
                                               : "text-slate-300 text-sm"
-                                        }`}
+                                          }`}
                                       >
-                                        {stop.name}
+                                        {stop}
                                       </p>
                                       {isUserStop && (
                                         <span className="inline-block mt-1 text-xs font-semibold text-purple-400 bg-purple-900/50 px-2 py-0.5 rounded-full">
@@ -518,17 +433,6 @@ export default function BusFinderPage() {
                                         </span>
                                       )}
                                     </div>
-                                    <span
-                                      className={`flex-shrink-0 text-xs font-mono font-semibold mt-0.5 px-2 py-0.5 rounded-lg ${
-                                        isUserStop
-                                          ? "text-purple-300 bg-purple-900/40"
-                                          : isFirst || isLast
-                                            ? "text-blue-300 bg-blue-950/40"
-                                            : "text-slate-400 bg-slate-800/60"
-                                      }`}
-                                    >
-                                      {stop.time}
-                                    </span>
                                   </div>
                                 </div>
                               </li>
@@ -550,11 +454,12 @@ export default function BusFinderPage() {
                 <Bus className="w-10 h-10 text-purple-500" />
               </div>
               <h3 className="text-xl font-bold text-white mb-2">
-                Start your search
+                {routesLoading ? "Loading routes from database…" : "Start your search"}
               </h3>
               <p className="text-slate-400 max-w-xs mx-auto text-sm">
-                Enter your boarding stop above to find all buses passing through
-                your area.
+                {routesLoading
+                  ? "Please wait, fetching the latest route data."
+                  : `${allRoutes.length} route${allRoutes.length !== 1 ? "s" : ""} available. Enter your boarding stop above to find all buses passing through your area.`}
               </p>
             </div>
           )}
