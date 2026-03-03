@@ -261,52 +261,7 @@ export default function AdminRegisterForm({
             </div>
           </div>
 
-          {/* Department & Designation */}
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "1fr 1fr",
-              gap: "1rem",
-            }}
-          >
-            <div className="login-input-group">
-              <label htmlFor="department" className="login-label">
-                Department
-              </label>
-              <div className="login-input-wrapper">
-                <input
-                  type="text"
-                  id="department"
-                  name="department"
-                  value={formData.department}
-                  onChange={handleInputChange}
-                  placeholder="Transport"
-                  className="login-input"
-                  disabled={loading}
-                  style={{ paddingLeft: "1rem" }}
-                />
-              </div>
-            </div>
-
-            <div className="login-input-group">
-              <label htmlFor="designation" className="login-label">
-                Designation
-              </label>
-              <div className="login-input-wrapper">
-                <input
-                  type="text"
-                  id="designation"
-                  name="designation"
-                  value={formData.designation}
-                  onChange={handleInputChange}
-                  placeholder="Manager"
-                  className="login-input"
-                  disabled={loading}
-                  style={{ paddingLeft: "1rem" }}
-                />
-              </div>
-            </div>
-          </div>
+          
 
           {/* Password Input */}
           <div className="login-input-group">
