@@ -32,9 +32,7 @@ const adminSchema = new Schema<IAdmin>(
     mobileNumber: {
       type: String,
       required: true,
-    },
-    department: String,
-    designation: String,
+    }
   },
   {
     timestamps: true,

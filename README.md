@@ -53,9 +53,23 @@ npm install
 Create a `.env` file in the root directory and configure your environment variables:
 
 ```env
-PORT=3000
-DATABASE_URL=your_database_connection_string
-JWT_SECRET=your_secret_key
+# MongoDB Configuration
+MONGODB_URI=mongodb://127.0.0.1:27017/bus_transport_db
+# JWT Secret (Generate a random string)
+JWT_SECRET=your_key
+JWT_EXPIRES_IN=7d
+# Email Configuration (Gmail SMTP)
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=youremail@gmail.com
+SMTP_PASSWORD=xyz private key
+SMTP_FROM=noreply@bus-transport.com
+# App Configuration
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+NEXT_PUBLIC_APP_NAME=Bus Transportation Management System
+NODE_ENV=development
+# Password Reset Token Expiry (in hours)
+RESET_TOKEN_EXPIRY=1
 # Add other environment variables as needed
 ```
 

@@ -31,9 +31,7 @@ export default function AdminRegisterForm({
     email: "",
     password: "",
     confirmPassword: "",
-    mobileNumber: "",
-    department: "",
-    designation: "",
+    mobileNumber: ""
   });
 
   const [showPassword, setShowPassword] = useState(false);
@@ -114,10 +112,7 @@ export default function AdminRegisterForm({
           email: formData.email,
           password: formData.password,
           mobileNumber: formData.mobileNumber,
-          department: formData.department || undefined,
-          designation: formData.designation || undefined,
-          city: "Admin", // Required field from your schema
-          userType: "admin", // Important: Set role as admin
+          userType: "admin", 
         }),
       });
 
