@@ -116,9 +116,7 @@ export default function AttendancePage() {
             <h1 className="text-2xl font-bold text-white">
               Attendance Records
             </h1>
-            <p className="text-slate-400">
-              QR scan attendance data — records auto-expire after 2 days
-            </p>
+            
           </div>
           <button
             onClick={fetchRecords}

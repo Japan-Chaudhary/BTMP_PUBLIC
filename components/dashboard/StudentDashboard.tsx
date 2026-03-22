@@ -29,6 +29,8 @@ import {
   XCircle,
   CheckCircle2,
   Loader2,
+  Menu,
+  X,
 } from "lucide-react";
 
 interface Bus {
@@ -124,6 +126,9 @@ export default function StudentDashboard({
   const streamRef = useRef<MediaStream | null>(null);
   const scanIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
+  // Mobile menu state
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
   // Type definition for BarcodeDetector API
   interface BarcodeDetectorConstructor {
     new (options: { formats: string[] }): {
@@ -203,7 +208,7 @@ export default function StudentDashboard({
     }
   };
 
-  const fetchStudentData = async () => {
+  const _fetchStudentData = async () => {
     try {
       const response = await fetch("/api/student/profile");
       const result = await response.json();
@@ -216,7 +221,7 @@ export default function StudentDashboard({
     }
   };
 
-  const fetchBusPass = async () => {
+  const _fetchBusPass = async () => {
     try {
       const response = await fetch("/api/student/bus-pass");
       const result = await response.json();
@@ -332,6 +337,11 @@ export default function StudentDashboard({
     },
   ];
 
+  const handleMobileNavClick = (tabId: string) => {
+    setActiveTab(tabId);
+    setMobileMenuOpen(false);
+  };
+
   const stats = [
     {
       label: "Active Routes",
@@ -415,7 +425,7 @@ export default function StudentDashboard({
     }
   };
 
-  const formatTime = (time: string) => {
+  const _formatTime = (time: string) => {
     const date = new Date(time);
     return date.toLocaleTimeString("en-US", {
       hour: "2-digit",
@@ -1254,7 +1264,15 @@ export default function StudentDashboard({
 
   return (
     <div className="dashboard-layout">
-      <aside className="sidebar">
+      {/* Mobile Overlay */}
+      {mobileMenuOpen && (
+        <div 
+          className="mobile-overlay"
+          onClick={() => setMobileMenuOpen(false)}
+        />
+      )}
+      
+      <aside className={`sidebar ${mobileMenuOpen ? 'sidebar-open' : ''}`}>
         <div className="sidebar-header">
           <div className="logo-icon">
             <Bus className="w-6 h-6" />
@@ -1269,7 +1287,7 @@ export default function StudentDashboard({
           {menuItems.map((item) => (
             <button
               key={item.id}
-              onClick={() => setActiveTab(item.id)}
+              onClick={() => handleMobileNavClick(item.id)}
               className={`nav-item ${activeTab === item.id ? "nav-item-active" : ""}`}
             >
               {item.icon}
@@ -1287,6 +1305,14 @@ export default function StudentDashboard({
 
       <main className="main-content">
         <header className="header">
+          {/* Mobile Menu Toggle */}
+          <button 
+            className="mobile-menu-toggle"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          >
+            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          </button>
+
           <div className="search-container">
             <Search className="search-icon" />
             <input
