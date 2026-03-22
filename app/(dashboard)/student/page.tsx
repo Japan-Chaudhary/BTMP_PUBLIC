@@ -74,7 +74,7 @@ export default async function StudentDashboardPage({
 // Validate the tab param server-side
 function getInitialTab(
   tabParam?: string
-): 'dashboard' | 'profile' | 'schedule' | 'pass' | 'routes' | 'settings' | 'help' {
+): 'dashboard' | 'profile' | 'schedule' | 'pass' | 'routes' | 'scan-qr' | 'settings' | 'help' {
   switch (tabParam) {
     case 'profile':
       return 'profile';
@@ -84,6 +84,8 @@ function getInitialTab(
       return 'pass';
     case 'routes':
       return 'routes';
+    case 'scan-qr':
+      return 'scan-qr';
     case 'settings':
       return 'settings';
     case 'help':

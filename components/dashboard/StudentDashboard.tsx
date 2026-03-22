@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import {
   LayoutDashboard,
@@ -24,6 +24,11 @@ import {
   Mail,
   Route as RouteIcon,
   FileText,
+  ScanLine,
+  Camera,
+  XCircle,
+  CheckCircle2,
+  Loader2,
 } from "lucide-react";
 
 interface Bus {
@@ -110,6 +115,21 @@ export default function StudentDashboard({
   const [currentSemester, setCurrentSemester] = useState("Spring 2026");
   const [settingsSaving, setSettingsSaving] = useState(false);
   const [settingsSaved, setSettingsSaved] = useState(false);
+
+  // QR Scanner state
+  const [scanning, setScanning] = useState(false);
+  const [scanResult, setScanResult] = useState<{ success: boolean; message: string } | null>(null);
+  const [scanProcessing, setScanProcessing] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const scanIntervalRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Type definition for BarcodeDetector API
+  interface BarcodeDetectorConstructor {
+    new (options: { formats: string[] }): {
+      detect(source: HTMLVideoElement): Promise<Array<{ rawValue: string }>>;
+    };
+  }
 
   useEffect(() => {
     fetchAllData();
@@ -294,6 +314,12 @@ export default function StudentDashboard({
     },
     { id: "pass", label: "Bus Pass", icon: <Ticket className="w-5 h-5" /> },
     { id: "routes", label: "Routes", icon: <MapPin className="w-5 h-5" /> },
+    {
+      id: "scan-qr",
+      label: "Scan QR",
+      icon: <ScanLine className="w-5 h-5" />,
+    },
+
     {
       id: "settings",
       label: "Settings",
@@ -971,6 +997,238 @@ export default function StudentDashboard({
     </div>
   );
 
+  // ── QR Scanner Functions ──────────────────────────────────────────────────
+  const stopScanner = useCallback(() => {
+    if (scanIntervalRef.current) {
+      clearInterval(scanIntervalRef.current);
+      scanIntervalRef.current = null;
+    }
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((t) => t.stop());
+      streamRef.current = null;
+    }
+    setScanning(false);
+  }, []);
+
+  const startScanner = useCallback(async () => {
+    setScanResult(null);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "environment" },
+      });
+      streamRef.current = stream;
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        await videoRef.current.play();
+      }
+      setScanning(true);
+
+      // Use BarcodeDetector if available, otherwise show fallback
+      if ("BarcodeDetector" in window) {
+        const BarcodeDetectorAPI = (window as unknown as { BarcodeDetector: BarcodeDetectorConstructor }).BarcodeDetector;
+        const detector = new BarcodeDetectorAPI({ formats: ["qr_code"] });
+        scanIntervalRef.current = setInterval(async () => {
+          if (!videoRef.current || scanProcessing) return;
+          try {
+            const barcodes = await detector.detect(videoRef.current);
+            if (barcodes.length > 0) {
+              const qrData = barcodes[0].rawValue;
+              if (qrData) {
+                stopScanner();
+                await handleScanResult(qrData);
+              }
+            }
+          } catch {
+            // Detection error, silently retry
+          }
+        }, 500);
+      }
+    } catch {
+      setScanResult({
+        success: false,
+        message: "Camera access denied. Please allow camera permissions.",
+      });
+    }
+  }, [scanProcessing, stopScanner]);
+
+  const handleScanResult = async (qrData: string) => {
+    setScanProcessing(true);
+    try {
+      const res = await fetch("/api/attendance/scan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ qrData }),
+      });
+      const json = await res.json();
+      setScanResult({
+        success: json.success,
+        message: json.message || (json.success ? "Attendance recorded!" : "Scan failed."),
+      });
+    } catch {
+      setScanResult({ success: false, message: "Network error. Please try again." });
+    } finally {
+      setScanProcessing(false);
+    }
+  };
+
+  // Clean up scanner when leaving tab
+  useEffect(() => {
+    if (activeTab !== "scan-qr") {
+      stopScanner();
+    }
+  }, [activeTab, stopScanner]);
+
+
+
+  // ── Render: Scan QR ─────────────────────────────────────────────────────
+  const renderScanQR = () => (
+    <div className="dashboard-content">
+      <div className="card" style={{ textAlign: "center" }}>
+        <h2 className="page-heading">Scan QR Code</h2>
+        <p className="page-description">
+          Point your camera at the bus QR code to record your attendance
+        </p>
+
+        {/* Scanner Area */}
+        <div
+          style={{
+            maxWidth: "400px",
+            margin: "2rem auto",
+            position: "relative",
+            borderRadius: "16px",
+            overflow: "hidden",
+            background: "#0f172a",
+            aspectRatio: "1",
+          }}
+        >
+          <video
+            ref={videoRef}
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              display: scanning ? "block" : "none",
+            }}
+            playsInline
+            muted
+          />
+          {!scanning && (
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "center",
+                height: "100%",
+                gap: "1rem",
+                padding: "2rem",
+              }}
+            >
+              <ScanLine
+                style={{ width: "64px", height: "64px", color: "#6366f1" }}
+              />
+              <p style={{ color: "#94a3b8", fontSize: "0.9rem" }}>
+                Camera preview will appear here
+              </p>
+            </div>
+          )}
+          {/* Scan Frame Overlay */}
+          {scanning && (
+            <div
+              style={{
+                position: "absolute",
+                inset: 0,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                pointerEvents: "none",
+              }}
+            >
+              <div
+                style={{
+                  width: "70%",
+                  height: "70%",
+                  border: "3px solid #6366f1",
+                  borderRadius: "16px",
+                  boxShadow: "0 0 0 9999px rgba(0,0,0,0.4)",
+                }}
+              />
+            </div>
+          )}
+        </div>
+
+        {/* Controls */}
+        <div style={{ marginTop: "1.5rem", display: "flex", gap: "1rem", justifyContent: "center", flexWrap: "wrap" }}>
+          {!scanning ? (
+            <button className="btn-primary" onClick={startScanner}>
+              <Camera style={{ width: "18px", height: "18px", display: "inline", marginRight: "0.5rem" }} />
+              Start Scanner
+            </button>
+          ) : (
+            <button className="btn-outline" onClick={stopScanner} style={{ borderColor: "#ef4444", color: "#ef4444" }}>
+              <XCircle style={{ width: "18px", height: "18px", display: "inline", marginRight: "0.5rem" }} />
+              Stop Scanner
+            </button>
+          )}
+        </div>
+
+        {/* Processing */}
+        {scanProcessing && (
+          <div style={{ marginTop: "1.5rem", display: "flex", alignItems: "center", justifyContent: "center", gap: "0.5rem", color: "#6366f1" }}>
+            <Loader2 style={{ width: "20px", height: "20px", animation: "spin 1s linear infinite" }} />
+            Recording attendance…
+          </div>
+        )}
+
+        {/* Result */}
+        {scanResult && (
+          <div
+            style={{
+              marginTop: "1.5rem",
+              padding: "1rem 1.5rem",
+              borderRadius: "12px",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "0.75rem",
+              background: scanResult.success
+                ? "rgba(16,185,129,0.15)"
+                : "rgba(239,68,68,0.15)",
+              border: `1px solid ${scanResult.success ? "#10b981" : "#ef4444"}`,
+              color: scanResult.success ? "#10b981" : "#ef4444",
+              fontSize: "0.95rem",
+            }}
+          >
+            {scanResult.success ? (
+              <CheckCircle2 style={{ width: "20px", height: "20px", flexShrink: 0 }} />
+            ) : (
+              <XCircle style={{ width: "20px", height: "20px", flexShrink: 0 }} />
+            )}
+            {scanResult.message}
+          </div>
+        )}
+
+        {/* BarcodeDetector not supported fallback */}
+        {typeof window !== "undefined" && !("BarcodeDetector" in window) && scanning && (
+          <div
+            style={{
+              marginTop: "1.5rem",
+              padding: "1rem",
+              borderRadius: "12px",
+              background: "rgba(245,158,11,0.15)",
+              border: "1px solid #f59e0b",
+              color: "#f59e0b",
+              fontSize: "0.85rem",
+            }}
+          >
+            Your browser does not support automatic QR detection. Please use Chrome, Edge, or Safari for the best experience.
+          </div>
+        )}
+      </div>
+    </div>
+  );
+
+
+
   const renderContent = () => {
     switch (activeTab) {
       case "dashboard":
@@ -983,6 +1241,8 @@ export default function StudentDashboard({
         return renderPass();
       case "routes":
         return renderRoutes();
+      case "scan-qr":
+        return renderScanQR();
       case "settings":
         return renderSettings();
       case "help":

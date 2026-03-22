@@ -3,722 +3,503 @@
 import { useState } from "react";
 import {
   MapPin,
-  Plus,
-  Search,
-  Filter,
-  Edit2,
+  ArrowLeft,
+  Edit,
   Trash2,
-  X,
-  CheckCircle2,
+  Bus,
   Clock,
-  Navigation,
+  Plus,
+  X,
+  Check,
+  AlertCircle,
+  IndianRupee,
 } from "lucide-react";
-import "./routes.css";
+
+interface StopData {
+  id: string;
+  name: string;
+  distance: number;
+  estimatedTime: number;
+  fare: number;
+}
 
 interface RouteData {
   id: string;
-  routeName: string;
-  routeNumber: string;
+  name: string;
   startPoint: string;
   endPoint: string;
   distance: number;
-  duration: number;
-  stops: number;
-  status: "active" | "inactive" | "under-review";
-  assignedBuses: number;
-  stops_list?: string[];
+  estimatedTime: number;
+  baseFare: number;
+  status: "active" | "inactive" | "maintenance";
+  stops: StopData[];
+  buses: string[];
+  operatingHours: {
+    start: string;
+    end: string;
+  };
 }
 
-export default function RoutesPage() {
-  const [routes, setRoutes] = useState<RouteData[]>([
-    {
-      id: "1",
-      routeName: "Deesa",
-      routeNumber: "R-101",
-      startPoint: "Raj Mandir",
-      endPoint: "Ganpat University",
-      distance: 85.5,
-      duration: 180,
-      stops: 7,
-      status: "active",
-      assignedBuses: 2,
-      stops_list: [
-        "Chadotar",
-        "Aroma circle (Palanpur)",
-        "Green Park",
-        "kanodar",
-        "chappi",
-        "siddpur",
-        "unjha",
-      ],
-    },
-    {
-      id: "2",
-      routeName: "Palanpur",
-      routeNumber: "R-102",
-      startPoint: "meera gate",
-      endPoint: "Ganpat University",
-      distance: 72,
-      duration: 120,
-      stops: 6,
-      status: "active",
-      assignedBuses: 2,
-      stops_list: [
-        "Gathamann Darvaja",
-        "Aroma circle (Palanpur)",
-        "Green Park",
-        "kanodar",
-        "siddpur",
-        "unjha",
-      ],
-    },
-    {
-      id: "3",
-      routeName: "Meshana",
-      routeNumber: "R-103",
-      startPoint: "Modhera Road",
-      endPoint: "Ganpat University",
-      distance: 15,
-      duration: 40,
-      stops: 6,
-      status: "inactive",
-      assignedBuses: 2,
-      stops_list: [
-        "Modhera",
-        "Wide Angle",
-        "RTO",
-        "Palavasna Circle",
-        "Rampura chokdi",
-        "Kherva",
-      ],
-    },
-  ]);
+const mockRouteData: RouteData = {
+  id: "1",
+  name: "Gandhinagar - Ahmedabad",
+  startPoint: "Gandhinagar Bus Stand",
+  endPoint: "Ahmedabad Bus Stand",
+  distance: 25,
+  estimatedTime: 60,
+  baseFare: 50,
+  status: "active",
+  stops: [
+    { id: "1", name: "Gandhinagar Bus Stand", distance: 0, estimatedTime: 0, fare: 0 },
+    { id: "2", name: "Sector 21", distance: 5, estimatedTime: 12, fare: 10 },
+    { id: "3", name: "Infocity", distance: 10, estimatedTime: 25, fare: 20 },
+    { id: "4", name: "Koba", distance: 15, estimatedTime: 35, fare: 30 },
+    { id: "5", name: "Chandkheda", distance: 20, estimatedTime: 45, fare: 40 },
+    { id: "6", name: "Ahmedabad Bus Stand", distance: 25, estimatedTime: 60, fare: 50 },
+  ],
+  buses: ["BUS-001", "BUS-002", "BUS-003"],
+  operatingHours: {
+    start: "06:00",
+    end: "22:00",
+  },
+};
 
-  const [searchQuery, setSearchQuery] = useState("");
-  const [filterStatus, setFilterStatus] = useState<string>("all");
-  const [showAddModal, setShowAddModal] = useState(false);
-  const [showEditModal, setShowEditModal] = useState(false);
-  const [showDetailsModal, setShowDetailsModal] = useState(false);
-  const [selectedRoute, setSelectedRoute] = useState<RouteData | null>(null);
-  const [formData, setFormData] = useState<Partial<RouteData>>({});
+export default function RouteDetailsPage({ params }: { params: { id: string } }) {
+  // TODO: Use params.id to fetch actual route data from backend
+  console.log('Route ID:', params.id); // Debug log to satisfy linter until backend integration
+  const [route] = useState<RouteData>(mockRouteData);
+  const [isEditing, setIsEditing] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [editedRoute, setEditedRoute] = useState<RouteData>(route);
+  const [showAddStopModal, setShowAddStopModal] = useState(false);
 
-  const filteredRoutes = routes.filter((route) => {
-    const matchesSearch =
-      route.routeName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      route.routeNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      route.startPoint.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      route.endPoint.toLowerCase().includes(searchQuery.toLowerCase());
-
-    const matchesFilter =
-      filterStatus === "all" || route.status === filterStatus;
-
-    return matchesSearch && matchesFilter;
-  });
-
-  const handleAddRoute = () => {
-    if (!formData.routeName || !formData.routeNumber) return;
-
-    const newRoute: RouteData = {
-      id: String(routes.length + 1),
-      routeName: formData.routeName || "",
-      routeNumber: formData.routeNumber || "",
-      startPoint: formData.startPoint || "",
-      endPoint: formData.endPoint || "",
-      distance: formData.distance || 0,
-      duration: formData.duration || 0,
-      stops: formData.stops || 0,
-      status: (formData.status as any) || "active",
-      assignedBuses: formData.assignedBuses || 0,
-      stops_list: formData.stops_list || [],
-    };
-
-    setRoutes([...routes, newRoute]);
-    setShowAddModal(false);
-    setFormData({});
+  const handleSave = () => {
+    // In a real app, this would save to the backend
+    console.log("Saving route data:", editedRoute);
+    setIsEditing(false);
   };
 
-  const handleEditRoute = () => {
-    if (!selectedRoute) return;
-
-    setRoutes(
-      routes.map((route) =>
-        route.id === selectedRoute.id ? { ...route, ...formData } : route,
-      ),
-    );
-    setShowEditModal(false);
-    setSelectedRoute(null);
-    setFormData({});
+  const handleDelete = () => {
+    // In a real app, this would delete from the backend
+    console.log("Deleting route:", route.id);
+    setShowDeleteModal(false);
   };
 
-  const handleDeleteRoute = (id: string) => {
-    if (confirm("Are you sure you want to delete this route?")) {
-      setRoutes(routes.filter((route) => route.id !== id));
+  const getStatusBadgeClass = (status: string) => {
+    switch (status) {
+      case "active":
+        return "bg-green-500/20 text-green-400 border-green-500/30";
+      case "inactive":
+        return "bg-red-500/20 text-red-400 border-red-500/30";
+      case "maintenance":
+        return "bg-yellow-500/20 text-yellow-400 border-yellow-500/30";
+      default:
+        return "bg-gray-500/20 text-gray-400 border-gray-500/30";
     }
   };
 
-  const openEditModal = (route: RouteData) => {
-    setSelectedRoute(route);
-    setFormData(route);
-    setShowEditModal(true);
+  const addNewStop = (newStop: Omit<StopData, "id">) => {
+    const stopWithId: StopData = {
+      ...newStop,
+      id: (editedRoute.stops.length + 1).toString(),
+    };
+    setEditedRoute({
+      ...editedRoute,
+      stops: [...editedRoute.stops, stopWithId].sort((a, b) => a.distance - b.distance),
+    });
+    setShowAddStopModal(false);
   };
 
-  const openDetailsModal = (route: RouteData) => {
-    setSelectedRoute(route);
-    setShowDetailsModal(true);
+  const removeStop = (stopId: string) => {
+    setEditedRoute({
+      ...editedRoute,
+      stops: editedRoute.stops.filter(stop => stop.id !== stopId),
+    });
   };
-
-  const stats = [
-    { label: "Total Routes", value: routes.length, color: "#6366f1" },
-    {
-      label: "Active Routes",
-      value: routes.filter((r) => r.status === "active").length,
-      color: "#10b981",
-    },
-    {
-      label: "Total Stops",
-      value: routes.reduce((sum, r) => sum + r.stops, 0),
-      color: "#f59e0b",
-    },
-  ];
 
   return (
-    <div className="routes-page px-8 py-8">
-      {/* Page Header */}
-      <div className="page-header">
-        <div>
-          <h1 className="page-title">Route Management</h1>
-          <p className="page-subtitle">Configure and monitor all bus routes</p>
-        </div>
-        <button className="btn-primary" onClick={() => setShowAddModal(true)}>
-          <Plus className="w-5 h-5" />
-          Add New Route
-        </button>
-      </div>
-
-      {/* Stats Cards */}
-      <div className="stats-row">
-        {stats.map((stat, index) => (
-          <div
-            key={index}
-            className="stat-card-small"
-            style={{ animationDelay: `${index * 0.1}s` }}
-          >
-            <div className="stat-label">{stat.label}</div>
-            <div className="stat-value-large" style={{ color: stat.color }}>
-              {stat.value}
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-xl p-6">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <button className="p-2 text-slate-400 hover:text-white hover:bg-slate-700/50 rounded-lg transition-colors">
+              <ArrowLeft className="w-5 h-5" />
+            </button>
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 bg-linear-to-br from-purple-600 to-blue-600 rounded-xl flex items-center justify-center">
+                <MapPin className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <h1 className="text-2xl font-bold text-white">{route.name}</h1>
+                <p className="text-slate-400">{route.distance} km • {route.estimatedTime} min</p>
+              </div>
             </div>
           </div>
-        ))}
-      </div>
-
-      {/* Filters and Search */}
-      <div className="table-controls">
-        <div className="search-box">
-          <Search className="search-icon" />
-          <input
-            type="text"
-            placeholder="Search by route name, number, or location..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="search-input-table"
-          />
-        </div>
-        <div className="filter-controls">
-          <Filter className="w-5 h-5" />
-          <select
-            value={filterStatus}
-            onChange={(e) => setFilterStatus(e.target.value)}
-            className="filter-select"
-          >
-            <option value="all">All Status</option>
-            <option value="active">Active</option>
-            <option value="inactive">Inactive</option>
-            <option value="under-review">Under Review</option>
-          </select>
+          <div className="flex items-center gap-3">
+            <span
+              className={`inline-flex items-center gap-1 px-3 py-1 text-sm font-medium border rounded-full ${getStatusBadgeClass(
+                route.status
+              )}`}
+            >
+              {route.status === "active" && <Check className="w-4 h-4" />}
+              {route.status === "inactive" && <X className="w-4 h-4" />}
+              {route.status === "maintenance" && <AlertCircle className="w-4 h-4" />}
+              {route.status}
+            </span>
+            <button
+              onClick={() => setIsEditing(!isEditing)}
+              className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors flex items-center gap-2"
+            >
+              <Edit className="w-4 h-4" />
+              {isEditing ? "Cancel" : "Edit"}
+            </button>
+            <button
+              onClick={() => setShowDeleteModal(true)}
+              className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors flex items-center gap-2"
+            >
+              <Trash2 className="w-4 h-4" />
+              Delete
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Routes Grid */}
-      <div className="routes-grid">
-        {filteredRoutes.map((route, index) => (
-          <div
-            key={route.id}
-            className="route-card"
-            style={{ animationDelay: `${index * 0.1}s` }}
-          >
-            <div className="route-card-header">
-              <div className="route-badge">
-                <Navigation className="w-4 h-4" />
-                {route.routeNumber}
-              </div>
-              <span className={`status-badge status-${route.status}`}>
-                {route.status === "active" ? (
-                  <CheckCircle2 className="w-4 h-4" />
-                ) : (
-                  <Clock className="w-4 h-4" />
-                )}
-                {route.status.replace("-", " ")}
-              </span>
+      {/* Route Information */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Basic Information */}
+        <div className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-xl p-6">
+          <h3 className="text-lg font-semibold text-white mb-4">Basic Information</h3>
+          <div className="space-y-4">
+            <div>
+              <label className="text-sm font-medium text-slate-400">Route Name</label>
+              <input
+                type="text"
+                value={isEditing ? editedRoute.name : route.name}
+                onChange={(e) => setEditedRoute({ ...editedRoute, name: e.target.value })}
+                disabled={!isEditing}
+                className="mt-1 w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white disabled:opacity-50"
+              />
             </div>
-
-            <h3 className="route-name">{route.routeName}</h3>
-
-            <div className="route-path">
-              <div className="path-point">
-                <MapPin className="w-4 h-4" />
-                <span>{route.startPoint}</span>
+            <div>
+              <label className="text-sm font-medium text-slate-400">Start Point</label>
+              <input
+                type="text"
+                value={isEditing ? editedRoute.startPoint : route.startPoint}
+                onChange={(e) => setEditedRoute({ ...editedRoute, startPoint: e.target.value })}
+                disabled={!isEditing}
+                className="mt-1 w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white disabled:opacity-50"
+              />
+            </div>
+            <div>
+              <label className="text-sm font-medium text-slate-400">End Point</label>
+              <input
+                type="text"
+                value={isEditing ? editedRoute.endPoint : route.endPoint}
+                onChange={(e) => setEditedRoute({ ...editedRoute, endPoint: e.target.value })}
+                disabled={!isEditing}
+                className="mt-1 w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white disabled:opacity-50"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="text-sm font-medium text-slate-400">Distance (km)</label>
+                <input
+                  type="number"
+                  value={isEditing ? editedRoute.distance : route.distance}
+                  onChange={(e) => setEditedRoute({ ...editedRoute, distance: parseInt(e.target.value) })}
+                  disabled={!isEditing}
+                  className="mt-1 w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white disabled:opacity-50"
+                />
               </div>
-              <div className="path-line"></div>
-              <div className="path-point">
-                <MapPin className="w-4 h-4" />
-                <span>{route.endPoint}</span>
+              <div>
+                <label className="text-sm font-medium text-slate-400">Est. Time (min)</label>
+                <input
+                  type="number"
+                  value={isEditing ? editedRoute.estimatedTime : route.estimatedTime}
+                  onChange={(e) => setEditedRoute({ ...editedRoute, estimatedTime: parseInt(e.target.value) })}
+                  disabled={!isEditing}
+                  className="mt-1 w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white disabled:opacity-50"
+                />
               </div>
             </div>
-
-            <div className="route-stats-grid">
-              <div className="route-stat">
-                <div className="route-stat-label">Distance</div>
-                <div className="route-stat-value">{route.distance} km</div>
-              </div>
-              <div className="route-stat">
-                <div className="route-stat-label">Duration</div>
-                <div className="route-stat-value">{route.duration} min</div>
-              </div>
-              <div className="route-stat">
-                <div className="route-stat-label">Stops</div>
-                <div className="route-stat-value">{route.stops}</div>
-              </div>
-              <div className="route-stat">
-                <div className="route-stat-label">Buses</div>
-                <div className="route-stat-value">{route.assignedBuses}</div>
-              </div>
-            </div>
-
-            <div className="route-card-actions">
-              <button
-                className="route-action-btn route-btn-view"
-                onClick={() => openDetailsModal(route)}
-              >
-                View Details
-              </button>
-              <button
-                className="route-action-icon"
-                onClick={() => openEditModal(route)}
-                title="Edit"
-              >
-                <Edit2 className="w-4 h-4" />
-              </button>
-              <button
-                className="route-action-icon route-action-delete"
-                onClick={() => handleDeleteRoute(route.id)}
-                title="Delete"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
+            <div>
+              <label className="text-sm font-medium text-slate-400">Base Fare (₹)</label>
+              <input
+                type="number"
+                value={isEditing ? editedRoute.baseFare : route.baseFare}
+                onChange={(e) => setEditedRoute({ ...editedRoute, baseFare: parseInt(e.target.value) })}
+                disabled={!isEditing}
+                className="mt-1 w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white disabled:opacity-50"
+              />
             </div>
           </div>
-        ))}
+        </div>
+
+        {/* Operating Information */}
+        <div className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-xl p-6">
+          <h3 className="text-lg font-semibold text-white mb-4">Operating Information</h3>
+          <div className="space-y-4">
+            <div>
+              <label className="text-sm font-medium text-slate-400">Status</label>
+              <select
+                value={isEditing ? editedRoute.status : route.status}
+                onChange={(e) => setEditedRoute({ ...editedRoute, status: e.target.value as RouteData['status'] })}
+                disabled={!isEditing}
+                className="mt-1 w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white disabled:opacity-50"
+              >
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+                <option value="maintenance">Maintenance</option>
+              </select>
+            </div>
+            <div>
+              <label className="text-sm font-medium text-slate-400">Operating Hours</label>
+              <div className="grid grid-cols-2 gap-4 mt-1">
+                <input
+                  type="time"
+                  value={isEditing ? editedRoute.operatingHours.start : route.operatingHours.start}
+                  onChange={(e) => setEditedRoute({
+                    ...editedRoute,
+                    operatingHours: { ...editedRoute.operatingHours, start: e.target.value }
+                  })}
+                  disabled={!isEditing}
+                  className="px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white disabled:opacity-50"
+                />
+                <input
+                  type="time"
+                  value={isEditing ? editedRoute.operatingHours.end : route.operatingHours.end}
+                  onChange={(e) => setEditedRoute({
+                    ...editedRoute,
+                    operatingHours: { ...editedRoute.operatingHours, end: e.target.value }
+                  })}
+                  disabled={!isEditing}
+                  className="px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white disabled:opacity-50"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="text-sm font-medium text-slate-400">Assigned Buses</label>
+              <div className="mt-2 space-y-2">
+                {(isEditing ? editedRoute.buses : route.buses).map((bus) => (
+                  <div key={bus} className="flex items-center gap-2">
+                    <Bus className="w-4 h-4 text-purple-400" />
+                    <span className="text-sm text-white">{bus}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
-      {/* Add Modal */}
-      {showAddModal && (
-        <div className="modal-overlay" onClick={() => setShowAddModal(false)}>
-          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <h2 className="modal-title">Add New Route</h2>
-              <button
-                className="modal-close"
-                onClick={() => setShowAddModal(false)}
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <div className="modal-body">
-              <div className="form-grid">
-                <div className="form-group">
-                  <label className="form-label">Route Name *</label>
-                  <input
-                    type="text"
-                    className="form-input"
-                    placeholder="e.g., Mehsana"
-                    value={formData.routeName || ""}
-                    onChange={(e) =>
-                      setFormData({ ...formData, routeName: e.target.value })
-                    }
-                  />
-                </div>
-                <div className="form-group">
-                  <label className="form-label">Route Number *</label>
-                  <input
-                    type="text"
-                    className="form-input"
-                    placeholder="e.g., R-106"
-                    value={formData.routeNumber || ""}
-                    onChange={(e) =>
-                      setFormData({ ...formData, routeNumber: e.target.value })
-                    }
-                  />
-                </div>
-                <div className="form-group">
-                  <label className="form-label">Start Point</label>
-                  <input
-                    type="text"
-                    className="form-input"
-                    placeholder="Starting location"
-                    value={formData.startPoint || ""}
-                    onChange={(e) =>
-                      setFormData({ ...formData, startPoint: e.target.value })
-                    }
-                  />
-                </div>
-                <div className="form-group">
-                  <label className="form-label">End Point</label>
-                  <input
-                    type="text"
-                    className="form-input"
-                    placeholder="Ending location"
-                    value={formData.endPoint || ""}
-                    onChange={(e) =>
-                      setFormData({ ...formData, endPoint: e.target.value })
-                    }
-                  />
-                </div>
-                <div className="form-group">
-                  <label className="form-label">Distance (km)</label>
-                  <input
-                    type="number"
-                    step="0.1"
-                    className="form-input"
-                    placeholder="0.0"
-                    value={formData.distance || ""}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        distance: parseFloat(e.target.value),
-                      })
-                    }
-                  />
-                </div>
-                <div className="form-group">
-                  <label className="form-label">Duration (minutes)</label>
-                  <input
-                    type="number"
-                    className="form-input"
-                    placeholder="0"
-                    value={formData.duration || ""}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        duration: parseInt(e.target.value),
-                      })
-                    }
-                  />
-                </div>
-                <div className="form-group">
-                  <label className="form-label">Number of Stops</label>
-                  <input
-                    type="number"
-                    className="form-input"
-                    placeholder="0"
-                    value={formData.stops || ""}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        stops: parseInt(e.target.value),
-                      })
-                    }
-                  />
-                </div>
-                <div className="form-group">
-                  <label className="form-label">Status</label>
-                  <select
-                    className="form-input"
-                    value={formData.status || "active"}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        status: e.target.value as any,
-                      })
-                    }
-                  >
-                    <option value="active">Active</option>
-                    <option value="inactive">Inactive</option>
-                    <option value="under-review">Under Review</option>
-                  </select>
-                </div>
-                <div className="form-group">
-                  <label className="form-label">Assigned Buses</label>
-                  <input
-                    type="number"
-                    className="form-input"
-                    placeholder="0"
-                    value={formData.assignedBuses || ""}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        assignedBuses: parseInt(e.target.value),
-                      })
-                    }
-                  />
-                </div>
-              </div>
-            </div>
-            <div className="modal-footer">
-              <button
-                className="btn-secondary"
-                onClick={() => setShowAddModal(false)}
-              >
-                Cancel
-              </button>
-              <button className="btn-primary" onClick={handleAddRoute}>
-                <Plus className="w-4 h-4" />
-                Add Route
-              </button>
-            </div>
-          </div>
+      {/* Route Stops */}
+      <div className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-xl p-6">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-lg font-semibold text-white">Route Stops</h3>
+          {isEditing && (
+            <button
+              onClick={() => setShowAddStopModal(true)}
+              className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors flex items-center gap-2"
+            >
+              <Plus className="w-4 h-4" />
+              Add Stop
+            </button>
+          )}
         </div>
-      )}
-
-      {/* Edit Modal */}
-      {showEditModal && selectedRoute && (
-        <div className="modal-overlay" onClick={() => setShowEditModal(false)}>
-          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <h2 className="modal-title">
-                Edit Route - {selectedRoute.routeNumber}
-              </h2>
-              <button
-                className="modal-close"
-                onClick={() => setShowEditModal(false)}
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <div className="modal-body">
-              <div className="form-grid">
-                <div className="form-group">
-                  <label className="form-label">Route Name</label>
-                  <input
-                    type="text"
-                    className="form-input"
-                    value={formData.routeName || ""}
-                    onChange={(e) =>
-                      setFormData({ ...formData, routeName: e.target.value })
-                    }
-                  />
-                </div>
-                <div className="form-group">
-                  <label className="form-label">Route Number</label>
-                  <input
-                    type="text"
-                    className="form-input"
-                    value={formData.routeNumber || ""}
-                    onChange={(e) =>
-                      setFormData({ ...formData, routeNumber: e.target.value })
-                    }
-                  />
-                </div>
-                <div className="form-group">
-                  <label className="form-label">Start Point</label>
-                  <input
-                    type="text"
-                    className="form-input"
-                    value={formData.startPoint || ""}
-                    onChange={(e) =>
-                      setFormData({ ...formData, startPoint: e.target.value })
-                    }
-                  />
-                </div>
-                <div className="form-group">
-                  <label className="form-label">End Point</label>
-                  <input
-                    type="text"
-                    className="form-input"
-                    value={formData.endPoint || ""}
-                    onChange={(e) =>
-                      setFormData({ ...formData, endPoint: e.target.value })
-                    }
-                  />
-                </div>
-                <div className="form-group">
-                  <label className="form-label">Distance (km)</label>
-                  <input
-                    type="number"
-                    step="0.1"
-                    className="form-input"
-                    value={formData.distance || ""}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        distance: parseFloat(e.target.value),
-                      })
-                    }
-                  />
-                </div>
-                <div className="form-group">
-                  <label className="form-label">Duration (minutes)</label>
-                  <input
-                    type="number"
-                    className="form-input"
-                    value={formData.duration || ""}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        duration: parseInt(e.target.value),
-                      })
-                    }
-                  />
-                </div>
-                <div className="form-group">
-                  <label className="form-label">Number of Stops</label>
-                  <input
-                    type="number"
-                    className="form-input"
-                    value={formData.stops || ""}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        stops: parseInt(e.target.value),
-                      })
-                    }
-                  />
-                </div>
-                <div className="form-group">
-                  <label className="form-label">Status</label>
-                  <select
-                    className="form-input"
-                    value={formData.status || "active"}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        status: e.target.value as any,
-                      })
-                    }
-                  >
-                    <option value="active">Active</option>
-                    <option value="inactive">Inactive</option>
-                    <option value="under-review">Under Review</option>
-                  </select>
-                </div>
-                <div className="form-group">
-                  <label className="form-label">Assigned Buses</label>
-                  <input
-                    type="number"
-                    className="form-input"
-                    value={formData.assignedBuses || ""}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        assignedBuses: parseInt(e.target.value),
-                      })
-                    }
-                  />
-                </div>
-              </div>
-            </div>
-            <div className="modal-footer">
-              <button
-                className="btn-secondary"
-                onClick={() => setShowEditModal(false)}
-              >
-                Cancel
-              </button>
-              <button className="btn-primary" onClick={handleEditRoute}>
-                <CheckCircle2 className="w-4 h-4" />
-                Save Changes
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Details Modal */}
-      {showDetailsModal && selectedRoute && (
-        <div
-          className="modal-overlay"
-          onClick={() => setShowDetailsModal(false)}
-        >
-          <div
-            className="modal-content details-modal"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="modal-header">
-              <h2 className="modal-title">{selectedRoute.routeName}</h2>
-              <button
-                className="modal-close"
-                onClick={() => setShowDetailsModal(false)}
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <div className="modal-body">
-              <div className="details-grid">
-                <div className="detail-item">
-                  <span className="detail-label">Route Number</span>
-                  <span className="detail-value">
-                    {selectedRoute.routeNumber}
-                  </span>
-                </div>
-                <div className="detail-item">
-                  <span className="detail-label">Status</span>
-                  <span
-                    className={`status-badge status-${selectedRoute.status}`}
-                  >
-                    {selectedRoute.status.replace("-", " ")}
-                  </span>
-                </div>
-                <div className="detail-item">
-                  <span className="detail-label">Distance</span>
-                  <span className="detail-value">
-                    {selectedRoute.distance} km
-                  </span>
-                </div>
-                <div className="detail-item">
-                  <span className="detail-label">Duration</span>
-                  <span className="detail-value">
-                    {selectedRoute.duration} minutes
-                  </span>
-                </div>
-                <div className="detail-item">
-                  <span className="detail-label">Total Stops</span>
-                  <span className="detail-value">{selectedRoute.stops}</span>
-                </div>
-                <div className="detail-item">
-                  <span className="detail-label">Assigned Buses</span>
-                  <span className="detail-value">
-                    {selectedRoute.assignedBuses}
-                  </span>
-                </div>
-              </div>
-
-              {selectedRoute.stops_list &&
-                selectedRoute.stops_list.length > 0 && (
-                  <div className="stops-section">
-                    <h3 className="section-subtitle">Route Stops</h3>
-                    <div className="stops-timeline">
-                      {selectedRoute.stops_list.map((stop, index) => (
-                        <div key={index} className="stop-item">
-                          <div className="stop-marker">
-                            {index === 0 ||
-                            index === selectedRoute.stops_list!.length - 1 ? (
-                              <MapPin className="w-4 h-4" />
-                            ) : (
-                              <div className="stop-dot"></div>
-                            )}
-                          </div>
-                          <div className="stop-content">
-                            <span className="stop-name">{stop}</span>
-                            <span className="stop-index">Stop {index + 1}</span>
-                          </div>
-                        </div>
-                      ))}
+        <div className="space-y-3">
+          {(isEditing ? editedRoute.stops : route.stops).map((stop, index) => (
+            <div key={stop.id} className="bg-slate-700/30 rounded-xl p-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-4">
+                  <div className="w-8 h-8 bg-purple-600 rounded-full flex items-center justify-center text-white text-sm font-bold">
+                    {index + 1}
+                  </div>
+                  <div>
+                    <h4 className="font-medium text-white">{stop.name}</h4>
+                    <div className="flex items-center gap-4 text-sm text-slate-400 mt-1">
+                      <span className="flex items-center gap-1">
+                        <MapPin className="w-3 h-3" />
+                        {stop.distance} km
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <Clock className="w-3 h-3" />
+                        {stop.estimatedTime} min
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <IndianRupee className="w-3 h-3" />
+                        {stop.fare}
+                      </span>
                     </div>
                   </div>
+                </div>
+                {isEditing && index > 0 && index < (isEditing ? editedRoute.stops : route.stops).length - 1 && (
+                  <button
+                    onClick={() => removeStop(stop.id)}
+                    className="p-2 text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
                 )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Save Button */}
+      {isEditing && (
+        <div className="flex justify-end gap-4">
+          <button
+            onClick={() => {
+              setIsEditing(false);
+              setEditedRoute(route);
+            }}
+            className="px-6 py-2 bg-slate-600 text-white rounded-lg hover:bg-slate-700 transition-colors"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={handleSave}
+            className="px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+          >
+            Save Changes
+          </button>
+        </div>
+      )}
+
+      {/* Add Stop Modal */}
+      {showAddStopModal && (
+        <AddStopModal
+          onAdd={addNewStop}
+          onClose={() => setShowAddStopModal(false)}
+        />
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {showDeleteModal && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50">
+          <div className="bg-slate-800 border border-slate-700 rounded-xl p-6 max-w-md w-full mx-4">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 bg-red-500/20 rounded-full flex items-center justify-center">
+                <AlertCircle className="w-5 h-5 text-red-400" />
+              </div>
+              <h3 className="text-lg font-bold text-white">Delete Route</h3>
+            </div>
+            <p className="text-slate-300 mb-6">
+              Are you sure you want to delete {route.name}? This action cannot be undone.
+            </p>
+            <div className="flex justify-end gap-4">
+              <button
+                onClick={() => setShowDeleteModal(false)}
+                className="px-4 py-2 bg-slate-600 text-white rounded-lg hover:bg-slate-700 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleDelete}
+                className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+              >
+                Delete
+              </button>
             </div>
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function AddStopModal({ onAdd, onClose }: { onAdd: (stop: Omit<StopData, "id">) => void; onClose: () => void }) {
+  const [newStop, setNewStop] = useState({
+    name: "",
+    distance: 0,
+    estimatedTime: 0,
+    fare: 0,
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (newStop.name && newStop.distance >= 0 && newStop.estimatedTime >= 0 && newStop.fare >= 0) {
+      onAdd(newStop);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50">
+      <div className="bg-slate-800 border border-slate-700 rounded-xl p-6 max-w-md w-full mx-4">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-lg font-bold text-white">Add New Stop</h3>
+          <button
+            onClick={onClose}
+            className="p-2 text-slate-400 hover:text-white hover:bg-slate-700/50 rounded-lg transition-colors"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="text-sm font-medium text-slate-400">Stop Name</label>
+            <input
+              type="text"
+              value={newStop.name}
+              onChange={(e) => setNewStop({ ...newStop, name: e.target.value })}
+              className="mt-1 w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white"
+              required
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="text-sm font-medium text-slate-400">Distance (km)</label>
+              <input
+                type="number"
+                value={newStop.distance}
+                onChange={(e) => setNewStop({ ...newStop, distance: parseInt(e.target.value) })}
+                className="mt-1 w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white"
+                min="0"
+                required
+              />
+            </div>
+            <div>
+              <label className="text-sm font-medium text-slate-400">Time (min)</label>
+              <input
+                type="number"
+                value={newStop.estimatedTime}
+                onChange={(e) => setNewStop({ ...newStop, estimatedTime: parseInt(e.target.value) })}
+                className="mt-1 w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white"
+                min="0"
+                required
+              />
+            </div>
+          </div>
+          <div>
+            <label className="text-sm font-medium text-slate-400">Fare (₹)</label>
+            <input
+              type="number"
+              value={newStop.fare}
+              onChange={(e) => setNewStop({ ...newStop, fare: parseInt(e.target.value) })}
+              className="mt-1 w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white"
+              min="0"
+              required
+            />
+          </div>
+          <div className="flex justify-end gap-4">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 bg-slate-600 text-white rounded-lg hover:bg-slate-700 transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+            >
+              Add Stop
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }
