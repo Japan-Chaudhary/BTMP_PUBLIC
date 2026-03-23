@@ -166,7 +166,7 @@ export default function BusesPage() {
     { label: "Inactive / Maintenance", value: buses.filter((b) => b.status !== "active").length, color: "#ef4444" },
   ];
 
-  const FormModal = ({ title, onSave, onClose }: { title: string; onSave: () => void; onClose: () => void }) => (
+  const renderFormModal = (title: string, onSave: () => void, onClose: () => void) => (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <div className="bg-slate-800 border border-slate-700 rounded-xl max-w-lg w-full max-h-[90vh] overflow-y-auto">
         <div className="p-6 border-b border-slate-700 flex items-center justify-between">
@@ -324,8 +324,8 @@ export default function BusesPage() {
         )}
       </div>
 
-      {showAddModal && <FormModal title="Add New Bus" onSave={handleAddBus} onClose={() => { setShowAddModal(false); resetForm(); }} />}
-      {showEditModal && selectedBus && <FormModal title={`Edit Bus — ${selectedBus.busNumber}`} onSave={handleEditBus} onClose={() => { setShowEditModal(false); setSelectedBus(null); resetForm(); }} />}
+      {showAddModal && renderFormModal("Add New Bus", handleAddBus, () => { setShowAddModal(false); resetForm(); })}
+      {showEditModal && selectedBus && renderFormModal(`Edit Bus — ${selectedBus.busNumber}`, handleEditBus, () => { setShowEditModal(false); setSelectedBus(null); resetForm(); })}
     </div>
   );
 }

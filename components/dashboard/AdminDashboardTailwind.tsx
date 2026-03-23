@@ -74,9 +74,9 @@ export default function AdminDashboardTailwind({
   ]);
 
   const [routes, setRoutes] = useState([
-    { name: "Gandhinagar - Ahmedabad", distance: "25 km", stops: 8, buses: 3 },
-    { name: "Mehsana - Gandhinagar", distance: "35 km", stops: 12, buses: 4 },
-    { name: "Ahmedabad - Mehsana", distance: "45 km", stops: 15, buses: 5 },
+    { name: "Gandhinagar - Ahmedabad", distance: "25 km", stops: 8, buses: 3, frequency: 30 },
+    { name: "Mehsana - Gandhinagar", distance: "35 km", stops: 12, buses: 4, frequency: 45 },
+    { name: "Ahmedabad - Mehsana", distance: "45 km", stops: 15, buses: 5, frequency: 60 },
   ]);
 
   const [schedules, setSchedules] = useState([
@@ -95,11 +95,13 @@ export default function AdminDashboardTailwind({
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalTitle, setModalTitle] = useState("");
   const [editingItem, setEditingItem] = useState<EditableItem | null>(null);
+  const [modalRenderKey, setModalRenderKey] = useState(0);
   const formRef = useRef<HTMLFormElement>(null);
 
   const openEditModal = (item: EditableItem, title: string) => {
     setEditingItem(item);
     setModalTitle(title);
+    setModalRenderKey(prev => prev + 1); // Force new render
     setIsModalOpen(true);
   };
 
@@ -300,7 +302,7 @@ export default function AdminDashboardTailwind({
                     <div>
                       <h4 className="font-medium text-white">{route.name}</h4>
                       <div className="text-sm text-slate-400 mt-1">
-                        {route.distance} • {route.stops} stops • {route.buses} buses
+                        {route.distance} • {route.stops} stops • {route.buses} buses • {route.frequency} min frequency
                       </div>
                     </div>
                     <button
@@ -685,12 +687,20 @@ export default function AdminDashboardTailwind({
     };
 
     return (
-      <Modal isOpen={isModalOpen} onClose={handleClose} title={modalTitle}>
-        <form ref={formRef} onSubmit={handleSave} className="space-y-4">
+      <Modal 
+        key={`edit-modal-${editingItem.id || editingItem.name || editingItem.route || editingItem.email || 'unknown'}-${modalRenderKey}`}
+        isOpen={isModalOpen} 
+        onClose={handleClose} 
+        title={modalTitle}
+      >
+        <form ref={formRef} onSubmit={handleSave} className="space-y-4" suppressHydrationWarning={true}>
           {Object.keys(editingItem).map((key) => {
+            // Skip certain fields for different entity types
             if (key === "id" && activeMenu === "Buses") return null;
+            if (key === "frequency" && activeMenu === "Routes") return null; // Remove frequency for routes
+            
             return (
-              <div key={`${editingItem.id || editingItem.name || 'item'}-${key}`}>
+              <div key={`input-${key}-${editingItem.id || editingItem.name || 'item'}`} suppressHydrationWarning={true}>
                 <label className="block text-sm font-medium text-slate-300 mb-1 capitalize">
                   {key}
                 </label>
@@ -699,6 +709,7 @@ export default function AdminDashboardTailwind({
                   defaultValue={editingItem[key]}
                   className="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
                   required
+                  suppressHydrationWarning={true}
                 />
               </div>
             );

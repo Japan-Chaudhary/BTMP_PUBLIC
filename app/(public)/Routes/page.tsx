@@ -25,7 +25,6 @@ type RouteData = {
   stops: string[];
   startTime: string;
   endTime: string;
-  frequency: number;
   isActive: boolean;
   assignedBuses: number;
 };
@@ -315,10 +314,6 @@ export default function BusFinderPage() {
                       {/* Meta — desktop only */}
                       <div className="hidden md:flex items-center gap-4 flex-shrink-0">
                         <span className="text-xs text-slate-400 flex items-center gap-1">
-                          <Clock className="w-3.5 h-3.5" />
-                          Every {route.frequency} min
-                        </span>
-                        <span className="text-xs text-slate-400 flex items-center gap-1">
                           <Bus className="w-3.5 h-3.5" />
                           {route.assignedBuses} bus{route.assignedBuses !== 1 ? "es" : ""}
                         </span>
@@ -340,9 +335,6 @@ export default function BusFinderPage() {
                           </span>
                           <span className="text-xs px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300">
                             🕙 Last: {route.endTime}
-                          </span>
-                          <span className="text-xs px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300">
-                            ⏱ Every {route.frequency} min
                           </span>
                           <span className="text-xs px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300">
                             🚌 {route.assignedBuses} bus{route.assignedBuses !== 1 ? "es" : ""} assigned
