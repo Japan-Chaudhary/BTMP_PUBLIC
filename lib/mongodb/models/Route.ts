@@ -8,7 +8,6 @@ export interface IRoute extends Document {
   stops: string[];
   startTime: string;
   endTime: string;
-  frequency: number; // in minutes
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -46,11 +45,6 @@ const routeSchema = new Schema<IRoute>(
     endTime: {
       type: String,
       required: true,
-    },
-    frequency: {
-      type: Number,
-      required: true,
-      default: 30, // 30 minutes
     },
     isActive: {
       type: Boolean,

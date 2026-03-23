@@ -28,7 +28,6 @@ const DUMMY_ROUTES = [
         stops: ['University Gate', 'Science Block', 'Library Junction', 'City Square', 'Central Station'],
         startTime: '07:00',
         endTime: '21:00',
-        frequency: 10,
         isActive: true,
     },
     {
@@ -39,7 +38,6 @@ const DUMMY_ROUTES = [
         stops: ['Main Gate', 'Boys Hostel A', 'Boys Hostel B', 'Girls Hostel', 'Medical Block', 'Sports Complex', 'Main Gate'],
         startTime: '06:30',
         endTime: '22:00',
-        frequency: 15,
         isActive: true,
     },
     {
@@ -50,7 +48,6 @@ const DUMMY_ROUTES = [
         stops: ['University Main Gate', 'Highway Junction', 'Airport Terminal 1', 'Airport Terminal 2'],
         startTime: '05:00',
         endTime: '23:30',
-        frequency: 30,
         isActive: true,
     },
     {
@@ -61,7 +58,6 @@ const DUMMY_ROUTES = [
         stops: ['Main Gate', 'Residential Colony', 'Old Market', 'City Mall', 'Vegetable Market', 'Return Hub'],
         startTime: '08:00',
         endTime: '20:00',
-        frequency: 20,
         isActive: true,
     },
     {
@@ -72,7 +68,6 @@ const DUMMY_ROUTES = [
         stops: ['Campus South Gate', 'Old Bus Stand', 'Post Office Chowk', 'Railway Station'],
         startTime: '06:00',
         endTime: '22:30',
-        frequency: 25,
         isActive: true,
     },
     {
@@ -83,7 +78,6 @@ const DUMMY_ROUTES = [
         stops: ['Admin Block', 'Campus East Gate', 'Phase 1 Industrial', 'Phase 2 Industrial', 'SEZ Entrance'],
         startTime: '07:30',
         endTime: '19:00',
-        frequency: 45,
         isActive: true,
     },
 ];

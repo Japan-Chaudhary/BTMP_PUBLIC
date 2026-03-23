@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
     try {
         await connectDB();
         const body = await request.json();
-        const { routeNumber, routeName, description, color, stops, startTime, endTime, frequency } = body;
+        const { routeNumber, routeName, description, color, stops, startTime, endTime } = body;
 
         if (!routeNumber || !routeName || !description || !startTime || !endTime) {
             return NextResponse.json(
@@ -45,7 +45,6 @@ export async function POST(request: NextRequest) {
             stops: stops || [],
             startTime,
             endTime,
-            frequency: frequency || 30,
             isActive: true,
         });
         return NextResponse.json({ success: true, data: route }, { status: 201 });

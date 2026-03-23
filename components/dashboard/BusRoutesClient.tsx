@@ -29,7 +29,6 @@ interface RouteData {
     stops: string[];
     startTime: string;
     endTime: string;
-    frequency: number;
     isActive: boolean;
 }
 
@@ -50,7 +49,7 @@ interface BusRoutesClientProps {
     buses: BusData[];
 }
 
-type FilterType = "all" | "frequent" | "express";
+type FilterType = "all" | "express";
 
 export default function BusRoutesClient({ routes, buses }: BusRoutesClientProps) {
     const router = useRouter();
@@ -83,7 +82,6 @@ export default function BusRoutesClient({ routes, buses }: BusRoutesClientProps)
             );
         }
 
-        if (filter === "frequent") result = result.filter((r) => r.frequency <= 15);
         if (filter === "express") result = result.filter((r) => r.stops.length <= 5);
 
         return result;
@@ -144,13 +142,13 @@ export default function BusRoutesClient({ routes, buses }: BusRoutesClientProps)
                 {/* Filter chips */}
                 <div className="routes-filter-group">
                     <Filter size={14} className="routes-filter-label" />
-                    {(["all", "frequent", "express"] as FilterType[]).map((f) => (
+                    {(["all", "express"] as FilterType[]).map((f) => (
                         <button
                             key={f}
                             className={`filter-chip${filter === f ? " active" : ""}`}
                             onClick={() => setFilter(f)}
                         >
-                            {f === "all" ? "All" : f === "frequent" ? "≤15 min" : "Express"}
+                            {f === "all" ? "All" : "Express"}
                         </button>
                     ))}
                 </div>
@@ -198,10 +196,6 @@ export default function BusRoutesClient({ routes, buses }: BusRoutesClientProps)
 
                                     {/* Meta badges */}
                                     <div className="route-row-meta">
-                                        <span className="route-meta-badge">
-                                            <Clock size={12} />
-                                            Every {route.frequency} min
-                                        </span>
                                         <span className="route-meta-badge">
                                             <Bus size={12} />
                                             {busCount} bus{busCount !== 1 ? "es" : ""}

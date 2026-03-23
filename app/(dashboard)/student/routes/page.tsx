@@ -23,7 +23,6 @@ export interface RouteData {
     stops: string[];
     startTime: string;
     endTime: string;
-    frequency: number;
     isActive: boolean;
 }
 

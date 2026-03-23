@@ -32,7 +32,6 @@ export async function GET() {
                 stops?: string[];
                 startTime?: string;
                 endTime?: string;
-                frequency?: number;
                 isActive?: boolean;
             };
             return {
@@ -44,7 +43,6 @@ export async function GET() {
                 stops: route.stops ?? [],
                 startTime: route.startTime ?? '',
                 endTime: route.endTime ?? '',
-                frequency: route.frequency ?? 30,
                 isActive: route.isActive ?? true,
                 assignedBuses: busCountMap[String(route._id)] ?? 0,
             };

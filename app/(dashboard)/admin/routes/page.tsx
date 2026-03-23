@@ -25,7 +25,6 @@ interface RouteData {
   stops: string[];
   startTime: string;
   endTime: string;
-  frequency: number;
   isActive: boolean;
 }
 
@@ -37,7 +36,6 @@ const EMPTY_FORM = {
   stops: "",         // comma-separated in form, split on save
   startTime: "07:00",
   endTime: "21:00",
-  frequency: 30,
   isActive: true,
 };
 
@@ -78,7 +76,6 @@ export default function RoutesPage() {
     stops: typeof formData.stops === "string"
       ? formData.stops.split(",").map((s) => s.trim()).filter(Boolean)
       : formData.stops,
-    frequency: Number(formData.frequency),
   });
 
   // ── Add ────────────────────────────────────────────────────────────────────
@@ -110,7 +107,6 @@ export default function RoutesPage() {
       stops: Array.isArray(route.stops) ? route.stops.join(", ") : "",
       startTime: route.startTime,
       endTime: route.endTime,
-      frequency: route.frequency,
       isActive: route.isActive,
     });
     setShowEditModal(true);
@@ -155,55 +151,47 @@ export default function RoutesPage() {
     { label: "Total Stops", value: routes.reduce((sum, r) => sum + (r.stops?.length ?? 0), 0), color: "#f59e0b" },
   ];
 
-  const FormFields = () => (
-    <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
-      <div>
-        <label className="block text-sm font-medium text-slate-300 mb-2">Route Number *</label>
-        <input className="w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="e.g. R7" value={formData.routeNumber} onChange={(e) => setFormData((f) => ({ ...f, routeNumber: e.target.value }))} />
-      </div>
-      <div>
-        <label className="block text-sm font-medium text-slate-300 mb-2">Route Name *</label>
-        <input className="w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="e.g. Subway Express" value={formData.routeName} onChange={(e) => setFormData((f) => ({ ...f, routeName: e.target.value }))} />
-      </div>
-      <div className="md:col-span-2">
-        <label className="block text-sm font-medium text-slate-300 mb-2">Description *</label>
-        <input className="w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Short description of this route" value={formData.description} onChange={(e) => setFormData((f) => ({ ...f, description: e.target.value }))} />
-      </div>
-      <div className="md:col-span-2">
-        <label className="block text-sm font-medium text-slate-300 mb-2">Stops <span className="text-slate-500">(comma-separated)</span></label>
-        <input className="w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Stop A, Stop B, Stop C" value={formData.stops as string} onChange={(e) => setFormData((f) => ({ ...f, stops: e.target.value }))} />
-      </div>
-      <div>
-        <label className="block text-sm font-medium text-slate-300 mb-2">Start Time</label>
-        <input type="time" className="w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500" value={formData.startTime} onChange={(e) => setFormData((f) => ({ ...f, startTime: e.target.value }))} />
-      </div>
-      <div>
-        <label className="block text-sm font-medium text-slate-300 mb-2">End Time</label>
-        <input type="time" className="w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500" value={formData.endTime} onChange={(e) => setFormData((f) => ({ ...f, endTime: e.target.value }))} />
-      </div>
-      <div>
-        <label className="block text-sm font-medium text-slate-300 mb-2">Frequency (minutes)</label>
-        <input type="number" className="w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500" value={formData.frequency} onChange={(e) => setFormData((f) => ({ ...f, frequency: parseInt(e.target.value) || 30 }))} />
-      </div>
-      <div>
-        <label className="block text-sm font-medium text-slate-300 mb-2">Colour</label>
-        <input type="color" className="w-full h-10 px-2 py-1 bg-slate-700/50 border border-slate-600 rounded-lg cursor-pointer" value={formData.color} onChange={(e) => setFormData((f) => ({ ...f, color: e.target.value }))} />
-      </div>
-      <div className="md:col-span-2 flex items-center gap-3">
-        <input type="checkbox" id="isActive" checked={formData.isActive} onChange={(e) => setFormData((f) => ({ ...f, isActive: e.target.checked }))} className="w-4 h-4 accent-purple-500" />
-        <label htmlFor="isActive" className="text-sm font-medium text-slate-300">Active (visible to students)</label>
-      </div>
-    </div>
-  );
-
-  const ModalWrapper = ({ title, onSave, onClose }: { title: string; onSave: () => void; onClose: () => void }) => (
+  const renderFormModal = (title: string, onSave: () => void, onClose: () => void) => (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <div className="bg-slate-800 border border-slate-700 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         <div className="p-6 border-b border-slate-700 flex items-center justify-between">
           <h2 className="text-xl font-bold text-white">{title}</h2>
           <button onClick={onClose} className="p-2 text-slate-400 hover:text-white hover:bg-slate-700/50 rounded-lg"><X className="w-5 h-5" /></button>
         </div>
-        <FormFields />
+        <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-slate-300 mb-2">Route Number *</label>
+            <input className="w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="e.g. R7" value={formData.routeNumber} onChange={(e) => setFormData((f) => ({ ...f, routeNumber: e.target.value }))} />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-slate-300 mb-2">Route Name *</label>
+            <input className="w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="e.g. Subway Express" value={formData.routeName} onChange={(e) => setFormData((f) => ({ ...f, routeName: e.target.value }))} />
+          </div>
+          <div className="md:col-span-2">
+            <label className="block text-sm font-medium text-slate-300 mb-2">Description *</label>
+            <input className="w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Short description of this route" value={formData.description} onChange={(e) => setFormData((f) => ({ ...f, description: e.target.value }))} />
+          </div>
+          <div className="md:col-span-2">
+            <label className="block text-sm font-medium text-slate-300 mb-2">Stops <span className="text-slate-500">(comma-separated)</span></label>
+            <input className="w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Stop A, Stop B, Stop C" value={formData.stops as string} onChange={(e) => setFormData((f) => ({ ...f, stops: e.target.value }))} />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-slate-300 mb-2">Start Time</label>
+            <input type="time" className="w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500" value={formData.startTime} onChange={(e) => setFormData((f) => ({ ...f, startTime: e.target.value }))} />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-slate-300 mb-2">End Time</label>
+            <input type="time" className="w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500" value={formData.endTime} onChange={(e) => setFormData((f) => ({ ...f, endTime: e.target.value }))} />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-slate-300 mb-2">Colour</label>
+            <input type="color" className="w-full h-10 px-2 py-1 bg-slate-700/50 border border-slate-600 rounded-lg cursor-pointer" value={formData.color} onChange={(e) => setFormData((f) => ({ ...f, color: e.target.value }))} />
+          </div>
+          <div className="md:col-span-2 flex items-center gap-3">
+            <input type="checkbox" id="isActive" checked={formData.isActive} onChange={(e) => setFormData((f) => ({ ...f, isActive: e.target.checked }))} className="w-4 h-4 accent-purple-500" />
+            <label htmlFor="isActive" className="text-sm font-medium text-slate-300">Active (visible to students)</label>
+          </div>
+        </div>
         <div className="p-6 border-t border-slate-700 flex justify-end gap-4">
           <button onClick={onClose} className="px-4 py-2 bg-slate-600 text-white rounded-lg hover:bg-slate-700">Cancel</button>
           <button onClick={onSave} disabled={submitting} className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-60 flex items-center gap-2">
@@ -288,14 +276,10 @@ export default function RoutesPage() {
               <h3 className="text-lg font-semibold text-white mb-1">{route.routeName}</h3>
               <p className="text-sm text-slate-400 mb-4 line-clamp-2">{route.description}</p>
 
-              <div className="grid grid-cols-3 gap-2 mb-4 text-center">
+                <div className="grid grid-cols-2 gap-2 mb-4 text-center">
                 <div className="bg-slate-700/30 rounded-lg p-2">
                   <div className="text-xs text-slate-400">Stops</div>
                   <div className="text-sm font-semibold text-white">{route.stops?.length ?? 0}</div>
-                </div>
-                <div className="bg-slate-700/30 rounded-lg p-2">
-                  <div className="text-xs text-slate-400">Every</div>
-                  <div className="text-sm font-semibold text-white">{route.frequency}m</div>
                 </div>
                 <div className="bg-slate-700/30 rounded-lg p-2">
                   <div className="text-xs text-slate-400">Hours</div>
@@ -318,10 +302,10 @@ export default function RoutesPage() {
       )}
 
       {/* Add Modal */}
-      {showAddModal && <ModalWrapper title="Add New Route" onSave={handleAddRoute} onClose={() => { setShowAddModal(false); resetForm(); }} />}
+      {showAddModal && renderFormModal("Add New Route", handleAddRoute, () => { setShowAddModal(false); resetForm(); })}
 
       {/* Edit Modal */}
-      {showEditModal && selectedRoute && <ModalWrapper title={`Edit Route — ${selectedRoute.routeNumber}`} onSave={handleEditRoute} onClose={() => { setShowEditModal(false); setSelectedRoute(null); resetForm(); }} />}
+      {showEditModal && selectedRoute && renderFormModal(`Edit Route — ${selectedRoute.routeNumber}`, handleEditRoute, () => { setShowEditModal(false); setSelectedRoute(null); resetForm(); })}
 
       {/* Details Modal */}
       {showDetailsModal && selectedRoute && (
@@ -342,7 +326,6 @@ export default function RoutesPage() {
                   ["Status", selectedRoute.isActive ? "Active" : "Inactive"],
                   ["Start Time", selectedRoute.startTime],
                   ["End Time", selectedRoute.endTime],
-                  ["Frequency", `Every ${selectedRoute.frequency} min`],
                   ["Total Stops", selectedRoute.stops?.length ?? 0],
                 ].map(([label, val]) => (
                   <div key={String(label)}>
