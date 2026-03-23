@@ -11,9 +11,10 @@ interface LandingPageProps {
   };
 }
 
-export default function PublicLandingPage({ searchParams }: LandingPageProps) {
+export default async function PublicLandingPage({ searchParams }: LandingPageProps) {
   // Server-side processing of URL parameters
-  const initialSection = searchParams.section || undefined;
+  const resolvedParams = await Promise.resolve(searchParams);
+  const initialSection = resolvedParams.section || undefined;
 
   return (
     <LandingPage 

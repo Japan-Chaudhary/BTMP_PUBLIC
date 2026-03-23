@@ -362,9 +362,6 @@ export default function SettingsPage() {
                 }
               >
                 <option value="Asia/Kolkata">Asia/Kolkata (IST)</option>
-                <option value="America/New_York">America/New_York (EST)</option>
-                <option value="Europe/London">Europe/London (GMT)</option>
-                <option value="Asia/Dubai">Asia/Dubai (GST)</option>
               </select>
             </div>
           </div>
@@ -383,7 +380,6 @@ export default function SettingsPage() {
               <option value="English">English</option>
               <option value="Hindi">हिन्दी (Hindi)</option>
               <option value="Gujarati">ગુજરાતી (Gujarati)</option>
-              <option value="Spanish">Español (Spanish)</option>
             </select>
           </div>
           <div className="form-group">
@@ -416,9 +412,6 @@ export default function SettingsPage() {
               }
             >
               <option value="INR">₹ Indian Rupee (INR)</option>
-              <option value="USD">$ US Dollar (USD)</option>
-              <option value="EUR">€ Euro (EUR)</option>
-              <option value="GBP">£ British Pound (GBP)</option>
             </select>
           </div>
         </div>

@@ -427,7 +427,8 @@ export default function StudentDashboard({
 
   const _formatTime = (time: string) => {
     const date = new Date(time);
-    return date.toLocaleTimeString("en-US", {
+    return date.toLocaleTimeString("en-IN", {
+      timeZone: "Asia/Kolkata",
       hour: "2-digit",
       minute: "2-digit",
       hour12: true,
@@ -435,7 +436,8 @@ export default function StudentDashboard({
   };
 
   const formatDate = (date: string) => {
-    return new Date(date).toLocaleDateString("en-US", {
+    return new Date(date).toLocaleDateString("en-IN", {
+      timeZone: "Asia/Kolkata",
       month: "short",
       day: "numeric",
       year: "numeric",
@@ -613,14 +615,16 @@ export default function StudentDashboard({
             schedules.map((schedule) => {
               const time = new Date(schedule.departureTime);
               const hour = time
-                .toLocaleTimeString("en-US", {
+                .toLocaleTimeString("en-IN", {
+                  timeZone: "Asia/Kolkata",
                   hour: "2-digit",
                   minute: "2-digit",
                   hour12: false,
                 })
                 .split(":")[0];
               const minute = time
-                .toLocaleTimeString("en-US", {
+                .toLocaleTimeString("en-IN", {
+                  timeZone: "Asia/Kolkata",
                   hour: "2-digit",
                   minute: "2-digit",
                   hour12: false,

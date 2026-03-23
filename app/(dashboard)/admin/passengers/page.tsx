@@ -213,7 +213,7 @@ export default function PassengersPage() {
                           {passenger.passStatus}
                         </span>
                         {passenger.expiryDate && (
-                          <p className="text-xs text-slate-400 mt-1">Exp: {new Date(passenger.expiryDate).toLocaleDateString()}</p>
+                          <p className="text-xs text-slate-400 mt-1">Exp: {new Date(passenger.expiryDate).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' })}</p>
                         )}
                       </div>
                     </td>
@@ -314,13 +314,13 @@ export default function PassengersPage() {
                   <div>
                     <div className="text-xs text-slate-400 mb-1">Issue Date</div>
                     <div className="text-sm font-medium text-white">
-                      {selectedPassenger.issueDate ? new Date(selectedPassenger.issueDate).toLocaleDateString('en-IN') : '—'}
+                      {selectedPassenger.issueDate ? new Date(selectedPassenger.issueDate).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' }) : '—'}
                     </div>
                   </div>
                   <div>
                     <div className="text-xs text-slate-400 mb-1">Expiry Date</div>
                     <div className="text-sm font-medium text-white">
-                      {selectedPassenger.expiryDate ? new Date(selectedPassenger.expiryDate).toLocaleDateString('en-IN') : '—'}
+                      {selectedPassenger.expiryDate ? new Date(selectedPassenger.expiryDate).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' }) : '—'}
                     </div>
                   </div>
                   <div>

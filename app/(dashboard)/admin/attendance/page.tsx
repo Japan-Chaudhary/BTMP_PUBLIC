@@ -66,6 +66,7 @@ export default function AttendancePage() {
 
   const formatDateTime = (dateStr: string) => {
     return new Date(dateStr).toLocaleString("en-IN", {
+      timeZone: "Asia/Kolkata",
       day: "2-digit",
       month: "short",
       year: "numeric",

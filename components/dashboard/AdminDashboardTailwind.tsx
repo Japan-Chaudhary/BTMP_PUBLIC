@@ -61,35 +61,35 @@ export default function AdminDashboardTailwind({
 }: AdminDashboardProps) {
   const [activeMenu, setActiveMenu] = useState<MenuName>(initialActiveMenu);
   const [searchQuery, setSearchQuery] = useState(initialSearchQuery);
-  
+
   // Mobile menu state
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Dynamic Data State
-  const [buses, setBuses] = useState([
-    { id: "BUS-001", capacity: 40, route: "Gandhinagar", driver: "John Doe", status: "Active" },
-    { id: "BUS-002", capacity: 35, route: "Ahmedabad", driver: "Jane Smith", status: "Active" },
-    { id: "BUS-003", capacity: 45, route: "Mehsana", driver: "Mike Ross", status: "Inactive" },
-    { id: "BUS-004", capacity: 40, route: "Gandhinagar", driver: "Sara Connor", status: "Active" },
-  ]);
+  // const [buses, setBuses] = useState([
+  //   { id: "BUS-001", capacity: 40, route: "Gandhinagar", driver: "John Doe", status: "Active" },
+  //   { id: "BUS-002", capacity: 35, route: "Ahmedabad", driver: "Jane Smith", status: "Active" },
+  //   { id: "BUS-003", capacity: 45, route: "Mehsana", driver: "Mike Ross", status: "Inactive" },
+  //   { id: "BUS-004", capacity: 40, route: "Gandhinagar", driver: "Sara Connor", status: "Active" },
+  // ]);
 
-  const [routes, setRoutes] = useState([
-    { name: "Gandhinagar - Ahmedabad", distance: "25 km", stops: 8, buses: 3, frequency: 30 },
-    { name: "Mehsana - Gandhinagar", distance: "35 km", stops: 12, buses: 4, frequency: 45 },
-    { name: "Ahmedabad - Mehsana", distance: "45 km", stops: 15, buses: 5, frequency: 60 },
-  ]);
+  // const [routes, setRoutes] = useState([
+  //   { name: "Gandhinagar - Ahmedabad", distance: "25 km", stops: 8, buses: 3, frequency: 30 },
+  //   { name: "Mehsana - Gandhinagar", distance: "35 km", stops: 12, buses: 4, frequency: 45 },
+  //   { name: "Ahmedabad - Mehsana", distance: "45 km", stops: 15, buses: 5, frequency: 60 },
+  // ]);
 
-  const [schedules, setSchedules] = useState([
-    { route: "Gandhinagar - Ahmedabad", departure: "08:00 AM", arrival: "09:00 AM", bus: "BUS-001" },
-    { route: "Mehsana - Gandhinagar", departure: "09:15 AM", arrival: "10:30 AM", bus: "BUS-002" },
-    { route: "Ahmedabad - Mehsana", departure: "02:30 PM", arrival: "04:00 PM", bus: "BUS-003" },
-  ]);
+  // const [schedules, setSchedules] = useState([
+  //   { route: "Gandhinagar - Ahmedabad", departure: "08:00 AM", arrival: "09:00 AM", bus: "BUS-001" },
+  //   { route: "Mehsana - Gandhinagar", departure: "09:15 AM", arrival: "10:30 AM", bus: "BUS-002" },
+  //   { route: "Ahmedabad - Mehsana", departure: "02:30 PM", arrival: "04:00 PM", bus: "BUS-003" },
+  // ]);
 
-  const [passengers, setPassengers] = useState([
-    { name: "Rajesh Kumar", email: "rajesh@gnu.ac.in", phone: "+91 98765 43210", status: "Active" },
-    { name: "Priya Sharma", email: "priya@gnu.ac.in", phone: "+91 98765 43211", status: "Active" },
-    { name: "Amit Patel", email: "amit@gnu.ac.in", phone: "+91 98765 43212", status: "Inactive" },
-  ]);
+  // const [passengers, setPassengers] = useState([
+  //   { name: "Rajesh Kumar", email: "rajesh@gnu.ac.in", phone: "+91 98765 43210", status: "Active" },
+  //   { name: "Priya Sharma", email: "priya@gnu.ac.in", phone: "+91 98765 43211", status: "Active" },
+  //   { name: "Amit Patel", email: "amit@gnu.ac.in", phone: "+91 98765 43212", status: "Inactive" },
+  // ]);
 
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -650,18 +650,18 @@ export default function AdminDashboardTailwind({
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     // Get form data from the form element
     if (!formRef.current || !editingItem) return;
-    
+
     const formData = new FormData(formRef.current);
     const updatedData: EditableItem = {};
-    
+
     // Convert FormData to object
     for (const [key, value] of formData.entries()) {
       updatedData[key] = value as string;
     }
-    
+
     // Simple update logic based on active table/menu
     if (activeMenu === "Buses") {
       setBuses(buses.map(b => b.id === editingItem.id ? { ...b, ...updatedData } : b));
@@ -687,10 +687,10 @@ export default function AdminDashboardTailwind({
     };
 
     return (
-      <Modal 
+      <Modal
         key={`edit-modal-${editingItem.id || editingItem.name || editingItem.route || editingItem.email || 'unknown'}-${modalRenderKey}`}
-        isOpen={isModalOpen} 
-        onClose={handleClose} 
+        isOpen={isModalOpen}
+        onClose={handleClose}
         title={modalTitle}
       >
         <form ref={formRef} onSubmit={handleSave} className="space-y-4" suppressHydrationWarning={true}>
@@ -698,7 +698,7 @@ export default function AdminDashboardTailwind({
             // Skip certain fields for different entity types
             if (key === "id" && activeMenu === "Buses") return null;
             if (key === "frequency" && activeMenu === "Routes") return null; // Remove frequency for routes
-            
+
             return (
               <div key={`input-${key}-${editingItem.id || editingItem.name || 'item'}`} suppressHydrationWarning={true}>
                 <label className="block text-sm font-medium text-slate-300 mb-1 capitalize">
@@ -738,16 +738,15 @@ export default function AdminDashboardTailwind({
     <div className="flex min-h-screen bg-slate-900">
       {/* Mobile Overlay */}
       {mobileMenuOpen && (
-        <div 
+        <div
           className="fixed inset-0 bg-black/50 z-35 lg:hidden"
           onClick={() => setMobileMenuOpen(false)}
         />
       )}
-      
+
       {/* Sidebar */}
-      <aside className={`w-72 bg-slate-800 border-r border-slate-700 fixed h-full overflow-y-auto z-40 transform transition-transform duration-300 ease-in-out lg:transform-none ${
-        mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
-      }`}>
+      <aside className={`w-72 bg-slate-800 border-r border-slate-700 fixed h-full overflow-y-auto z-40 transform transition-transform duration-300 ease-in-out lg:transform-none ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+        }`}>
         <div className="p-6 border-b border-slate-700">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-linear-to-br from-purple-600 to-blue-600 rounded-xl flex items-center justify-center">
@@ -796,13 +795,13 @@ export default function AdminDashboardTailwind({
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
                 {/* Mobile Menu Toggle */}
-                <button 
+                <button
                   className="lg:hidden p-2 bg-slate-700 border border-slate-600 rounded-xl text-slate-300 hover:bg-slate-600 hover:text-white transition-colors"
                   onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                 >
                   {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
                 </button>
-                
+
                 <div>
                   <h1 className="text-xl lg:text-2xl font-bold text-white">{activeMenu}</h1>
                   <p className="text-sm text-slate-400">Manage your {activeMenu.toLowerCase()}</p>

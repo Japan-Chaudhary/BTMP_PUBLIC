@@ -50,7 +50,7 @@ function fmtCurrency(amount: number) {
 }
 
 function fmtDate(iso: string) {
-    return new Date(iso).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+    return new Date(iso).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", year: "numeric" });
 }
 
 export default function PaymentsPage() {

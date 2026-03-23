@@ -162,10 +162,10 @@ export default function AdminDashboardPage() {
           <p className="page-subtitle">Welcome back, {adminName.split(" ")[0]}. Here's what's happening today.</p>
         </div>
         <div className="header-actions">
-          <button className="btn-primary">
+          {/* <button className="btn-primary">
             <Plus className="w-4 h-4" />
             Add New Schedule
-          </button>
+          </button> */}
         </div>
       </div>
 
