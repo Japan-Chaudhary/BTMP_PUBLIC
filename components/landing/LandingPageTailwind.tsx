@@ -12,6 +12,7 @@ import {
   X,
   ChevronRight,
 } from "lucide-react";
+import GuestBookingSection from "@/components/landing/GuestBookingSection";
 
 interface LandingPageProps {
   initialSection?: string;
@@ -215,6 +216,7 @@ export default function LandingPage({ initialSection }: LandingPageProps) {
             <a href="#features" className="text-slate-300 no-underline text-sm hover:text-white transition-colors">Features</a>
             <a href="#benefits" className="text-slate-300 no-underline text-sm hover:text-white transition-colors">Benefits</a>
             <a href="#testimonials" className="text-slate-300 no-underline text-sm hover:text-white transition-colors">Testimonials</a>
+            <a href="#book-now" className="text-slate-300 no-underline text-sm hover:text-white transition-colors">Book Now</a>
             <a href="#Routes" className="text-slate-300 no-underline text-sm hover:text-white transition-colors">Routes</a>
           </div>
 
@@ -252,6 +254,9 @@ export default function LandingPage({ initialSection }: LandingPageProps) {
               </a>
               <a href="#testimonials" onClick={() => setMobileMenuOpen(false)} className="block text-slate-300 no-underline text-sm hover:text-white transition-colors py-2">
                 Testimonials
+              </a>
+              <a href="#book-now" onClick={() => setMobileMenuOpen(false)} className="block text-slate-300 no-underline text-sm hover:text-white transition-colors py-2">
+                Book Now
               </a>
               <a href="#Routes" onClick={() => setMobileMenuOpen(false)} className="block text-slate-300 no-underline text-sm hover:text-white transition-colors py-2">
                 Routes
@@ -489,6 +494,9 @@ export default function LandingPage({ initialSection }: LandingPageProps) {
           </div>
         </div>
       </section>
+
+      {/* Guest Booking Section */}
+      <GuestBookingSection />
 
       {/* Routes Section */}
       <section id="Routes" className="py-20 px-8">

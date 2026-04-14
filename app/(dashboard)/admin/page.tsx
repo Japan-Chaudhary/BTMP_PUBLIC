@@ -21,7 +21,8 @@ import {
   CreditCard,
   FileText,
   QrCode,
-  ScanLine
+  ScanLine,
+  Ticket
 } from "lucide-react";
 import "./admin.css";
 
@@ -36,6 +37,7 @@ import PaymentsPage from "./payments/page";
 import ReportsPage from "./reports/page";
 import QRCodesPage from "./qr-codes/page";
 import AttendancePage from "./attendance/page";
+import BookingControlPage from "./booking-control/page";
 
 
 
@@ -118,6 +120,7 @@ export default function AdminDashboardPage() {
     { name: "Reports", icon: <FileText className="w-5 h-5" />, color: "#f43f5e" },
     { name: "QR Codes", icon: <QrCode className="w-5 h-5" />, color: "#14b8a6" },
     { name: "Attendance", icon: <ScanLine className="w-5 h-5" />, color: "#f97316" },
+    { name: "Booking Control", icon: <Ticket className="w-5 h-5" />, color: "#e879f9" },
     { name: "Settings", icon: <Settings className="w-5 h-5" />, color: "#64748b" },
   ];
 
@@ -258,6 +261,8 @@ export default function AdminDashboardPage() {
         return <QRCodesPage />;
       case "Attendance":
         return <AttendancePage />;
+      case "Booking Control":
+        return <BookingControlPage />;
       case "Settings":
         return <SettingsPage />;
       default:
