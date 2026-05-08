@@ -2,34 +2,31 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { verifyToken } from '@/lib/auth/jwt';
 
-// IMPORTANT: Function must be named "middleware" not "proxy"
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  
+
   // Get auth token from cookies - MUST match the cookie name in session.ts
   const token = request.cookies.get('token')?.value;
   const session = token ? verifyToken(token) : null;
 
   // Define route access
-  const isAuthPage = pathname.startsWith('/login') || 
-                     pathname.startsWith('/register') ||
-                     pathname.startsWith('/forgot-password') ||
-                     pathname.startsWith('/forget-password') ||
-                     pathname.startsWith('/reset-password');
-  
+  const isAuthPage = pathname.startsWith('/login') ||
+    pathname.startsWith('/register') ||
+    pathname.startsWith('/forgot-password') ||
+    pathname.startsWith('/forget-password') ||
+    pathname.startsWith('/reset-password');
+
   const isStudentRoute = pathname.startsWith('/student');
-  const isAdminRoute = pathname.startsWith('/admin') && 
-                      !pathname.startsWith('/admin-login') && 
-                      !pathname.startsWith('/admin-register');
-  
+  const isAdminRoute = pathname.startsWith('/admin') &&
+    !pathname.startsWith('/admin-login') &&
+    !pathname.startsWith('/admin-register');
+
   // Admin register should only be accessible by existing admins
   const isAdminRegisterPage = pathname.startsWith('/admin-register');
 
   const isProtectedRoute = isStudentRoute || isAdminRoute || isAdminRegisterPage;
 
-  // ============================================
   // REDIRECT LOGIC
-  // ============================================
 
   // 1. If user is logged in and tries to access auth pages
   if (isAuthPage && session) {
@@ -54,12 +51,12 @@ export function proxy(request: NextRequest) {
     if (session.role === 'student' && (isAdminRoute || isAdminRegisterPage)) {
       return NextResponse.redirect(new URL('/student', request.url));
     }
-    
+
     // Admin trying to access student/staff routes
-    if (session.role === 'admin' && (isStudentRoute )) {
+    if (session.role === 'admin' && (isStudentRoute)) {
       return NextResponse.redirect(new URL('/admin', request.url));
     }
-    
+
     // Only admins can access admin-register page
     if (isAdminRegisterPage && session.role !== 'admin') {
       const redirectUrl = new URL('/admin-login', request.url);

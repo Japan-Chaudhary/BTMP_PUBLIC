@@ -66,30 +66,30 @@ export default function AdminDashboardTailwind({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Dynamic Data State
-  // const [buses, setBuses] = useState([
-  //   { id: "BUS-001", capacity: 40, route: "Gandhinagar", driver: "John Doe", status: "Active" },
-  //   { id: "BUS-002", capacity: 35, route: "Ahmedabad", driver: "Jane Smith", status: "Active" },
-  //   { id: "BUS-003", capacity: 45, route: "Mehsana", driver: "Mike Ross", status: "Inactive" },
-  //   { id: "BUS-004", capacity: 40, route: "Gandhinagar", driver: "Sara Connor", status: "Active" },
-  // ]);
+  const [buses, setBuses] = useState([
+    { id: "BUS-001", capacity: 40, route: "Gandhinagar", driver: "John Doe", status: "Active" },
+    { id: "BUS-002", capacity: 35, route: "Ahmedabad", driver: "Jane Smith", status: "Active" },
+    { id: "BUS-003", capacity: 45, route: "Mehsana", driver: "Mike Ross", status: "Inactive" },
+    { id: "BUS-004", capacity: 40, route: "Gandhinagar", driver: "Sara Connor", status: "Active" },
+  ]);
 
-  // const [routes, setRoutes] = useState([
-  //   { name: "Gandhinagar - Ahmedabad", distance: "25 km", stops: 8, buses: 3, frequency: 30 },
-  //   { name: "Mehsana - Gandhinagar", distance: "35 km", stops: 12, buses: 4, frequency: 45 },
-  //   { name: "Ahmedabad - Mehsana", distance: "45 km", stops: 15, buses: 5, frequency: 60 },
-  // ]);
+  const [routes, setRoutes] = useState([
+    { name: "Gandhinagar - Ahmedabad", distance: "25 km", stops: 8, buses: 3, frequency: 30 },
+    { name: "Mehsana - Gandhinagar", distance: "35 km", stops: 12, buses: 4, frequency: 45 },
+    { name: "Ahmedabad - Mehsana", distance: "45 km", stops: 15, buses: 5, frequency: 60 },
+  ]);
 
-  // const [schedules, setSchedules] = useState([
-  //   { route: "Gandhinagar - Ahmedabad", departure: "08:00 AM", arrival: "09:00 AM", bus: "BUS-001" },
-  //   { route: "Mehsana - Gandhinagar", departure: "09:15 AM", arrival: "10:30 AM", bus: "BUS-002" },
-  //   { route: "Ahmedabad - Mehsana", departure: "02:30 PM", arrival: "04:00 PM", bus: "BUS-003" },
-  // ]);
+  const [schedules, setSchedules] = useState([
+    { route: "Gandhinagar - Ahmedabad", departure: "08:00 AM", arrival: "09:00 AM", bus: "BUS-001" },
+    { route: "Mehsana - Gandhinagar", departure: "09:15 AM", arrival: "10:30 AM", bus: "BUS-002" },
+    { route: "Ahmedabad - Mehsana", departure: "02:30 PM", arrival: "04:00 PM", bus: "BUS-003" },
+  ]);
 
-  // const [passengers, setPassengers] = useState([
-  //   { name: "Rajesh Kumar", email: "rajesh@gnu.ac.in", phone: "+91 98765 43210", status: "Active" },
-  //   { name: "Priya Sharma", email: "priya@gnu.ac.in", phone: "+91 98765 43211", status: "Active" },
-  //   { name: "Amit Patel", email: "amit@gnu.ac.in", phone: "+91 98765 43212", status: "Inactive" },
-  // ]);
+  const [passengers, setPassengers] = useState([
+    { name: "Rajesh Kumar", email: "rajesh@gnu.ac.in", phone: "+91 98765 43210", status: "Active" },
+    { name: "Priya Sharma", email: "priya@gnu.ac.in", phone: "+91 98765 43211", status: "Active" },
+    { name: "Amit Patel", email: "amit@gnu.ac.in", phone: "+91 98765 43212", status: "Inactive" },
+  ]);
 
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
