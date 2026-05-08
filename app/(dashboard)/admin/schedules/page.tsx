@@ -231,7 +231,7 @@ export default function SchedulesPage() {
             ) : schedules.length === 0 ? (
                 <div className="card" style={{ textAlign: "center", padding: "4rem", color: "#94a3b8" }}>
                     <Calendar className="w-12 h-12" style={{ margin: "0 auto 1rem", opacity: 0.4 }} />
-                    <p>No schedules found. Hit the seed endpoint or add one.</p>
+                    <p>No schedules found. Click "Add Schedule" to create one.</p>
                 </div>
             ) : (
                 Object.entries(grouped).map(([route, items]) => (

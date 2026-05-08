@@ -279,7 +279,7 @@ export default function BusesPage() {
         {loading ? (
           <div className="text-center py-12 text-slate-400">Loading buses from database…</div>
         ) : filtered.length === 0 ? (
-          <div className="text-center py-12 text-slate-500">No buses found. Add one or hit the seed endpoint.</div>
+          <div className="text-center py-12 text-slate-500">No buses found. Click "Add Bus" to register one.</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full">

@@ -257,7 +257,7 @@ export default function RoutesPage() {
       {loading ? (
         <div className="text-center py-12 text-slate-400">Loading routes from database…</div>
       ) : filtered.length === 0 ? (
-        <div className="text-center py-12 text-slate-500">No routes found. Add one or run the seed endpoint.</div>
+        <div className="text-center py-12 text-slate-500">No routes found. Click "Add Route" to create one.</div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filtered.map((route) => (
